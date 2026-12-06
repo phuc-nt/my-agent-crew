@@ -15,7 +15,7 @@ from my_agent_crew.server.browser_remote import channel_of
 from tests.test_browser_routes import Crew, serving
 
 CALLER = {"x-crew-remote": "mcp-laptop"}
-SIX = [NAVIGATE, SNAPSHOT, TEXT, TABS, SCREENSHOT, ACT]
+LENT = [NAVIGATE, SNAPSHOT, TEXT, TABS, SCREENSHOT, ACT, "browser_recipe"]
 
 
 @pytest_asyncio.fixture
@@ -46,13 +46,13 @@ async def decide(crew: Crew, call_id: str, approve: bool, always: bool = False) 
     assert reply.status_code == 200, reply.text
 
 
-async def test_an_agent_lends_the_six_tools_it_has_and_one_without_a_browser_none(crew: Crew):
+async def test_an_agent_lends_the_browser_tools_it_has_and_one_without_a_browser_none(crew: Crew):
     reply = await crew.client.get("/api/agents/coach/browser/tools")
     assert reply.status_code == 200
     listed = reply.json()
     held = crew.rt.deps_for("coach").tools.names()
-    assert [tool["name"] for tool in listed] == [name for name in held if name in SIX]
-    assert sorted(t["name"] for t in listed) == sorted(SIX)
+    assert [tool["name"] for tool in listed] == [name for name in held if name in LENT]
+    assert sorted(t["name"] for t in listed) == sorted(LENT)
     assert all(t["description"] and t["input_schema"]["type"] == "object" for t in listed)
     reader = (await crew.client.get("/api/agents/reader/browser/tools")).json()
     assert ACT not in [t["name"] for t in reader]

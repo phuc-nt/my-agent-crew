@@ -18,7 +18,15 @@ from agent_browser import kit as k
 from agent_browser.gate import Gate
 from agent_browser.tool import Tool, ToolError, ToolResult
 
-REMOTE_TOOLS: list[str] = [k.NAVIGATE, k.SNAPSHOT, k.TEXT, k.TABS, k.ACT, k.SCREENSHOT]
+REMOTE_TOOLS: list[str] = [
+    k.NAVIGATE,
+    k.SNAPSHOT,
+    k.TEXT,
+    k.TABS,
+    k.ACT,
+    k.SCREENSHOT,
+    k.RECIPE_TOOLS[0],
+]
 DONE, AWAITING, DENIED, EXPIRED, RUNNING = (
     "done",
     "awaiting_approval",
