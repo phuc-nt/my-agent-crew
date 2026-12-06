@@ -69,7 +69,18 @@ async def test_the_agents_tools_wait_while_the_owner_holds_the_profile(crew: Cre
     reply = await crew.client.post("/api/browser/profiles/coach/live/done")
     assert reply.json() == {"done": True}
     assert (await crew.client.get("/api/browser/held")).json()["held"] == []
+    assert crew.rt.browsers.live.pool.running("coach") is not None  # the agent's tab is kept
     assert "Đơn của tôi" in await crew.call("coach", NAVIGATE, "c1", url=crew.site.url("/don"))
+
+
+async def test_a_sign_in_with_no_agent_tab_open_stops_the_browser_so_it_is_on_disk(crew: Crew):
+    await open_live(crew, "/form")
+    pool = crew.rt.browsers.live.pool
+    assert pool.running("coach") is not None
+
+    reply = await crew.client.post("/api/browser/profiles/coach/live/done")
+    assert reply.json() == {"done": True} and pool.running("coach") is None
+    assert "Cửa hàng" in await crew.call("coach", NAVIGATE, "c1", url=crew.site.url("/"))
 
 
 async def test_the_viewer_is_sent_the_state_pictures_and_the_end(crew: Crew):

@@ -11,6 +11,23 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Added
+
+- `browser_min_interval` (`MY_AGENT_BROWSER_MIN_INTERVAL` as JSON): a host it names gets a
+  `browser_recipe` run at most once in its minutes, counted from when a run starts, failed ones
+  too; an earlier call is refused before the browser goes and says how long to wait.
+
+### Changed
+
+- A Live View that ends with no agent tab open in its profile stops that browser, so what the
+  person signed in to is closed on disk and a harness can keep it at once instead of after the
+  idle stop. A view opened on an agent's page (a hand-off) leaves the browser running.
+
+### Tests
+
+- A run that falls from the call with no browser to the call from a page to the steps counts
+  one fall on each of the two rungs and one run by the steps.
+
 ## [0.46.0] - 2026-12-06
 
 ### Removed

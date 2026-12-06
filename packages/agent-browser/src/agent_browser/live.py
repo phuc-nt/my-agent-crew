@@ -103,7 +103,8 @@ class LiveViews:
         return self._ms(view.until)
 
     async def done(self, name: str, reason: str = "done") -> bool:
-        """End the Live View on `name`, if one is open: the profile goes back to the agents."""
+        """End the Live View on `name`, if one is open: the profile goes back to the agents,
+        and its browser stops when no agent has a tab in it."""
         view = self.views.pop(self._key(name), None)
         if view is None:
             return False
@@ -117,6 +118,10 @@ class LiveViews:
                 await view.page.close()
         tell(view, END)
         self.events.emit("live_end", profile=view.name, reason=reason)
+        if reason != "closed" and not view.session.tabs.all():
+            # Nothing of an agent's is open: the browser stops, so what the person signed in
+            # to is on disk, closed, and a harness can keep it now rather than at an idle stop.
+            await self.pool.stop(view.key)
         return True
 
     async def close_all(self) -> None:
