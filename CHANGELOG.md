@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-06
+
 ### Added
 
 - An agent's browser card has a Live View link for each named profile lent to it
