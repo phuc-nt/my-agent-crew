@@ -142,7 +142,7 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
         if recipe.acts and not kit.settings.acts:
             raise ToolError(r.RECIPE_NEEDS_ACT.format(name=recipe.name))
         record = book.record(scope, recipe.name)
-        if record["status"] == "broken":
+        if book.status(scope, recipe) == "broken":  # a file changed by hand is tried afresh
             said = r.RECIPE_BROKEN.format(name=recipe.name, error=record.get("error", ""))
             raise ToolError(said + as_written(book, scope, recipe))
         allowed = {word.casefold() for _step, _name, word in asks_of(kit, recipe, values)}

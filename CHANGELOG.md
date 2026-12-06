@@ -11,6 +11,14 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.48.1] - 2026-12-06
+
+### Fixed
+
+- A recipe left broken by two failures stayed broken after its file was changed by hand (a pull
+  of the home, an editor): the gate read the stored state, not the version of the file. A
+  changed file is now tried again, and its failures are counted afresh.
+
 ## [0.48.0] - 2026-12-06
 
 ### Added

@@ -120,7 +120,12 @@ class RecipeBook:
         counts["fallbacks"] += int(bool(how.get("fell")))
         counts["seconds"] = round(counts.get("seconds", 0.0) + how.get("seconds", 0.0), 3)
         counts["tokens"] = counts.get("tokens", 0) + int(how.get("tokens", 0))
-        record["version"] = version_of(recipe.text)
+        if record.get("version") != (version := version_of(recipe.text)):
+            # A file changed by hand: its failures are counted afresh.
+            record["fails"] = 0
+            if record["status"] == "broken":
+                record["status"] = "new"
+        record["version"] = version
         if how.get("fell") or how.get("beside"):
             pass  # a lower rung answers this run, or a higher one was only compared
         elif ok:
