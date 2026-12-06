@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-06
+
 ### Added
 
 - **An agent's recipes on its page**: the agent page on the web lists the agent's recipes and
