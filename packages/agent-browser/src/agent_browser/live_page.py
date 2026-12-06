@@ -15,6 +15,7 @@ PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>{title}</title>
 <style>
+[hidden]{{display:none!important}}
 body{{margin:0;font:14px system-ui,sans-serif;background:#111;color:#eee}}
 header{{display:flex;gap:8px;align-items:center;padding:6px 8px;flex-wrap:wrap}}
 header b{{flex:1}} input{{font:inherit;padding:4px}} button{{font:inherit;padding:4px 10px}}

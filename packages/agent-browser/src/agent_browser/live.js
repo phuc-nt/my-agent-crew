@@ -36,10 +36,15 @@
   const open = async () => {
     const pw = $('password').value, headers = pw ? { 'x-crew-reauth': pw } : {};
     const url = new URLSearchParams(location.search).get('url');
-    const r = await post('', url ? { url } : {}, headers);
-    $('password').value = '';
-    $('refused').hidden = r.ok;
-    if (r.ok) { until((await r.json()).until); watch(); }
+    // A cold browser can take seconds to start: no word from the last try meanwhile.
+    $('refused').hidden = true;
+    $('open').disabled = true;
+    try {
+      const r = await post('', url ? { url } : {}, headers);
+      $('password').value = '';
+      $('refused').hidden = r.ok;
+      if (r.ok) { until((await r.json()).until); watch(); }
+    } finally { $('open').disabled = false; }
   };
   const at = (e) => {
     const box = screen.getBoundingClientRect();

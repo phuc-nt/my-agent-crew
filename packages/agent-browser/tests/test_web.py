@@ -105,9 +105,14 @@ def test_the_page_and_its_script_are_served(made):
     assert '<span id="controls" hidden>' in page.text and 'id="screen"' in page.text
     assert page.text.index('id="gate"') < page.text.index('id="controls"')
     assert 'id="refused" hidden' in page.text and 'height="720" hidden' in page.text
+    # A shown element's own display must not undo `hidden` (the screen is a block).
+    assert "[hidden]{display:none!important}" in page.text
     script = client.get("/api/browser/live.js")
     assert script.headers["content-type"].startswith("text/javascript")
     assert "EventSource" in script.text
+    # While a cold browser starts, the last try's refusal is not shown and Open waits.
+    assert "$('refused').hidden = true;" in script.text
+    assert "$('open').disabled = true;" in script.text
 
 
 def test_a_live_view_is_refused_in_words_a_page_can_show(made):

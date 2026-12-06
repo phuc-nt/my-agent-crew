@@ -22,6 +22,11 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   and `on_lost`, and `launch(headed=)` are gone. The browser card on the web has no window button
   and no address field; its "Mở Live View" link says it is the way to sign in.
 
+### Fixed
+
+- **Live View hides its screen until it opens**, and while a cold browser starts the last try's
+  refusal is gone and Open waits, so a right password no longer reads as refused.
+
 ## [0.45.0] - 2026-12-06
 
 ### Added
