@@ -169,3 +169,22 @@ async def test_a_word_of_the_ask_list_in_a_calls_path_or_keys_asks_whatever_its_
     trusted(book, "like-love")
     said = build_recipe(w.kit(ask_patterns=("quote",)), book).ask_when({"name": "like-love"})
     assert r.ASK_API_WORD.format(name="like-love", word="quote", part="quote") in said
+
+
+@ASYNC
+@talking("api-6")
+async def test_a_run_that_falls_two_rungs_counts_one_fall_on_each_and_one_run_by_steps(w, book):
+    keep(book, scroll_recipe(w.site.port, url="/api/gone?page={{page}}"))
+    trusted(book, "scroll-quotes", browserless="verified")
+    host = {"domain": "127.0.0.1", "path": "/", "expires": -1}
+    Box(book.state / ".box.json").write([{"name": "who", "value": "reader", **host}], False)
+    await w.pool.stop("coach")
+    answer = await build_recipe(w.kit(), book).run(
+        {"name": "scroll-quotes", "params": {"page": "1"}}
+    )
+    assert "Love is patient — Paul" in answer
+    counted = rungs(book, "scroll-quotes")
+    assert [counted[n]["fallbacks"] for n in ("3", "2")] == [1, 1]
+    assert [counted[n]["ok"] for n in ("3", "2", "1")] == [0, 0, 1]
+    assert counted["1"]["runs"] == 1 and counted["1"]["fallbacks"] == 0
+    assert book.record("own", "scroll-quotes")["fails"] == 0  # going down is not failing
