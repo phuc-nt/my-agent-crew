@@ -21,6 +21,19 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   gives it the engine's words and turns its tools into the registry's. Behaviour is unchanged.
 - **`agent-browser mcp`**: the six read tools over MCP on stdio (extra `agent-browser[mcp]`).
   It asks no person, so a page is opened only on a host given with `--host`.
+- **`browser_act` by role and name**: `target={role, name, within?, nth?}` instead of a ref.
+  No element or several fail clearly; stop words still ask.
+- **Browser recipes**: a task done once in the browser is saved (`browser_recipe_save`, from
+  what was just done or as YAML) and run again step by step with no model (`browser_recipe`).
+  Files live in `agents/<id>/recipes/*.yaml`; the crew's shared ones in `recipes/*.yaml` run
+  on a fresh profile that is thrown away. Parameters have patterns and never stand in a host;
+  a page that leaves the recipe's hosts stops the run. A recipe that acts asks on its first
+  run and whenever its file changed; `send`/`delete` always ask. Two failures mark a recipe
+  broken (an inbox notice); `browser_recipe_fix` applies a fix of a read recipe once it runs
+  and turns a fix of one that acts into a proposal. Versions are kept for rollback. Routes:
+  `GET/PUT /api/agents/{id}/recipes[/{name}]`, `POST .../{name}/rollback`, `.../{name}/accept`,
+  `GET /api/recipes`, `GET /api/recipes/{name}/export`, `POST /api/recipes/import`. A script
+  job of an agent with `script_calls: gated` runs `tools.browser_recipe(...)` with no model.
 
 ### Changed
 
