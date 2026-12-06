@@ -72,6 +72,8 @@ class Shown:
     nodes: Mapping[str, Node]
     # Role and text of each of them: what a later look at the page is compared by.
     traits: Mapping[str, tuple[str, str]] = field(default_factory=dict)
+    # Its lines, for finding an element by role and name under another (`targets`).
+    lines: tuple[Line, ...] = ()
 
 
 def traits(snapshot: Snapshot) -> dict[str, tuple[str, str]]:

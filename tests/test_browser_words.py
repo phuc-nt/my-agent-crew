@@ -19,6 +19,7 @@ GROUPS = {
     "browser": "texts_browser",
     "fence": "texts_browser_fence",
     "files": "texts_browser_files",
+    "recipes": "texts_browser_recipes",
     "tools": "texts_browser_tools",
 }
 

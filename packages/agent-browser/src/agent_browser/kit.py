@@ -179,7 +179,7 @@ async def look(kit: Kit, tab: Tab) -> tuple[str, Snapshot]:
 
 def show(tab: Tab, url: str, snapshot: Snapshot) -> None:
     """Keep what the model is about to be given: an action is checked against it."""
-    tab.shown = Shown(url, snapshot.nodes, traits(snapshot))
+    tab.shown = Shown(url, snapshot.nodes, traits(snapshot), snapshot.lines)
 
 
 def known(tab: Tab, ref: str) -> Node:

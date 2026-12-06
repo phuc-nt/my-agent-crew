@@ -250,9 +250,9 @@ async def test_the_tool_stops_for_a_person_by_its_own_rule_and_is_not_one_to_run
     assert (tool.name, tool.requires_approval) == ("browser_act", True)
     assert tool.replay_safe is False
     assert tool.ask_when is not None and tool.allow_when is None
-    assert tool.parameters["required"] == ["kind", "ref", "name"]
+    assert tool.parameters["required"] == ["kind"]
     assert set(tool.parameters["properties"]) == {
-        *("kind", "ref", "name", "text", "key", "value", "path", "tab", "timeout_s")
+        *("kind", "ref", "name", "target", "text", "key", "value", "path", "tab", "timeout_s")
     }
 
 

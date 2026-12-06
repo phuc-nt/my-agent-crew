@@ -12,6 +12,7 @@ import asyncio
 from typing import Any
 
 from agent_browser import kit as k
+from agent_browser import trail
 from agent_browser.fence import driver_error, failure
 from agent_browser.kit import Kit, from_browser, one_line, text_of, timed_out
 from agent_browser.network import always_refused, check_url
@@ -107,6 +108,7 @@ def build_navigate(kit: Kit) -> Tool:
             before = {other.id for other in session.tabs.of(tab.owner)}
             tab.shown = None
             status = await _go(session, tab, url, wait, mark, kit.limit)
+            trail.note(kit.pool, kit.agent_id, tab.owner, "navigate", url=url)
             return await page_report(kit, session, tab, status=status, mark=mark, before=before)
 
     return Tool(

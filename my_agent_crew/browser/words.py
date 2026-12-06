@@ -13,6 +13,7 @@ from my_agent_crew import (
     texts_browser_fence,
     texts_browser_files,
     texts_browser_login,
+    texts_browser_recipes,
     texts_browser_tools,
 )
 
@@ -35,5 +36,6 @@ def install() -> None:
         common=common(),
         fence=texts_browser_fence,
         files=texts_browser_files,
+        recipes=texts_browser_recipes,
         tools=texts_browser_tools,
     )

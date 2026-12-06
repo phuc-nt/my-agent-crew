@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 
 from agent_browser import kit as k
+from agent_browser import trail
 from agent_browser.fence import answer, room, whole_lines
 from agent_browser.kit import (
     Kit,
@@ -44,6 +45,8 @@ def build_snapshot(kit: Kit) -> Tool:
                     said = one_line(wanted, QUERY_CHARS)
                     head = t.WAIT_TIMEOUT.format(text=said, seconds=WAIT_SECONDS)
             listed, query = k.flag(args, "interactive"), text_of(args, "query")
+            if query or wanted:
+                trail.note(kit.pool, kit.agent_id, tab.owner, "read", query=query, wait=wanted)
             return await page_report(kit, session, tab, head=head, listed=listed, query=query)
 
     return Tool(
@@ -65,14 +68,16 @@ def build_text(kit: Kit) -> Tool:
     async def run(args: dict[str, Any]) -> str:
         ref = text_of(args, "ref")
         async with kit.tab(text_of(args, "tab")) as (_session, tab):
+            node = k.known(tab, ref) if ref else None
             if ref:
-                k.known(tab, ref)
                 if address(tab.page.url) != tab.shown.url:
                     raise ToolError(t.PAGE_MOVED)
             target = tab.page.locator(f"aria-ref={ref}" if ref else "body")
             if ref and await target.count() != 1:
                 raise ToolError(t.REF_GONE.format(ref=ref))
             text = (await target.first.inner_text()).strip() if await target.count() else ""
+            named = {"role": node.role, "name": node.name} if node else ""
+            trail.note(kit.pool, kit.agent_id, tab.owner, "extract", target=named)
             outside = [t.PAGE_HEAD_PLAIN.format(label=tab.label)]
             where = t.PAGE_URL.format(url=one_line(tab.page.url, URL_CHARS))
         asked = k.number(args, "max_chars", LEAST_TEXT, ALL, ALL)
