@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.48.3] - 2026-12-06
+
 ### Fixed
 
 - A recipe of an agent's own ran on the agent's own browser even when it named a profile
