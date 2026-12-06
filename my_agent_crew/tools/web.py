@@ -9,18 +9,16 @@ first, and the model key adds a paid backend for when DuckDuckGo turns a script 
 from __future__ import annotations
 
 import asyncio
-import ipaddress
 import logging
-import socket
-from collections.abc import Callable
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
+from agent_browser.fence import answer, room
+from agent_browser.resolve import Resolver, is_private, resolve_host
 
 from my_agent_crew import texts
-from my_agent_crew.browser.fence import answer, room
 from my_agent_crew.config import Settings
 from my_agent_crew.tools.outbound import Seen, composed_reason
 from my_agent_crew.tools.registry import Tool, ToolError
@@ -35,17 +33,7 @@ MAX_PAGE_CHARS = 6000
 # Markdown from a scrape is already the main content, so it earns a longer budget than
 # a whole HTML page stripped of tags.
 MAX_MARKDOWN_CHARS = 20000
-Resolver = Callable[[str], list[str]]
 logger = logging.getLogger(__name__)
-
-
-def resolve_host(host: str) -> list[str]:
-    return [info[4][0] for info in socket.getaddrinfo(host, None)]
-
-
-def is_private(address: str) -> bool:
-    ip = ipaddress.ip_address(address)
-    return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
 
 
 class _TextExtractor(HTMLParser):

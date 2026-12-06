@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from agent_browser import kit as k
+from agent_browser.fence import cut_room, room
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_fence as f
 from my_agent_crew.agent.turn_context import calling_as, reading_as
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser.fence import CUT_ROOM, room
 from my_agent_crew.browser.tools import build_browser_tools
 from my_agent_crew.config import Route
 from my_agent_crew.llm.fake import ScriptedProvider, completion
@@ -262,7 +262,7 @@ async def test_a_host_a_page_sent_the_browser_to_is_told_inside_a_fence_or_not_a
     result, outside, inside = await go(8_000, "/vong")
     assert not result.ok and outside.startswith(refused + "\n") and inside == away
     # The smallest cap that holds the refusal with what it fences, and the one under it.
-    least = len(result.output) - len(NOTE) + CUT_ROOM
+    least = len(result.output) - len(NOTE) + cut_room()
     assert (await go(least, "/vong"))[2] == away
     result, outside, inside = await go(least - 1, "/vong")
     assert not result.ok and inside is None and outside.startswith(refused + NOTE[:9])

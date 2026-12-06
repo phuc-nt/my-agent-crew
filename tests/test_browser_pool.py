@@ -7,11 +7,11 @@ import asyncio
 import stat
 
 import pytest
+from agent_browser import launch as launch_module
+from agent_browser import pool as pool_module
+from agent_browser.proxy import FilteringProxy
+from agent_browser.session import Session
 
-from my_agent_crew.browser import launch as launch_module
-from my_agent_crew.browser import pool as pool_module
-from my_agent_crew.browser.proxy import FilteringProxy
-from my_agent_crew.browser.session import Session
 from tests.browser_servers import Clock, browsers, local_names, sites
 
 SHOP = {

@@ -12,10 +12,9 @@ import sys
 import time
 
 import pytest
-
-from my_agent_crew.browser import quarantine
-from my_agent_crew.browser.folder import held_bytes, keep, listed, reached, remove
-from my_agent_crew.browser.saved import (
+from agent_browser import quarantine
+from agent_browser.folder import held_bytes, keep, listed, reached, remove
+from agent_browser.saved import (
     DATA_ENDINGS,
     ENDING_CHARS,
     STEM_CHARS,
@@ -23,6 +22,7 @@ from my_agent_crew.browser.saved import (
     inert,
     place,
 )
+
 from my_agent_crew.texts import WORKSPACE_ESCAPE, WORKSPACE_WRITE_OUTSIDE
 from my_agent_crew.tools.registry import ToolError
 

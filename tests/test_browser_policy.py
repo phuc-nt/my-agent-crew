@@ -6,8 +6,7 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-
-from my_agent_crew.browser.policy import (
+from agent_browser.policy import (
     AskWords,
     host_allowed,
     host_of,
@@ -15,6 +14,7 @@ from my_agent_crew.browser.policy import (
     read_address,
     words,
 )
+
 from my_agent_crew.texts_browser import DEFAULT_ASK_WORDS
 
 

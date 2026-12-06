@@ -8,14 +8,14 @@ import re
 
 import pytest
 import pytest_asyncio
+from agent_browser import kit as k
+from agent_browser.navigate import build_navigate
+from agent_browser.snapshot_view import NEW
+from agent_browser.tools_act import build_act
+from agent_browser.tools_read import build_snapshot
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_tools as d
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.snapshot_view import NEW
-from my_agent_crew.browser.tools_act import build_act
-from my_agent_crew.browser.tools_read import build_snapshot
 from my_agent_crew.tools.registry import ToolRegistry
 from tests.browser_tools import parts, ref_of, talking, world
 

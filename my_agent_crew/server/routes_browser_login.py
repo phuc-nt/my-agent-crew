@@ -15,14 +15,10 @@ import time
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-
-from my_agent_crew import texts_browser_login as t
-from my_agent_crew.browser import logins
-from my_agent_crew.browser.kit import first_line, from_browser
-from my_agent_crew.browser.launch import Stuck
-from my_agent_crew.browser.login import (
+from agent_browser import logins
+from agent_browser.kit import first_line, from_browser
+from agent_browser.launch import Stuck
+from agent_browser.login import (
     BUSY,
     GONE,
     NO_CONSOLE,
@@ -31,6 +27,10 @@ from my_agent_crew.browser.login import (
     LoginWindows,
     Refused,
 )
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from my_agent_crew import texts_browser_login as t
 from my_agent_crew.config_browser import profile_dir
 from my_agent_crew.server.agent_edit_common import existing
 from my_agent_crew.server.deps import Rt

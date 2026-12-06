@@ -16,7 +16,7 @@ import re
 import shlex
 from collections.abc import Sequence
 
-from my_agent_crew.browser.policy import host_allowed
+from agent_browser.policy import host_allowed
 
 # Programs whose whole job is to reach another machine.
 FETCHERS = frozenset({"curl", "wget", "http", "https", "xh", "aria2c"})

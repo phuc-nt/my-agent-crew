@@ -8,17 +8,19 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from agent_browser import kit as k
+from agent_browser.fence import room
+from agent_browser.pool import BrowserPool
 
 from my_agent_crew import texts_browser as t
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser.fence import room
-from my_agent_crew.browser.pool import BrowserPool
 from my_agent_crew.browser.tools import build_browser_tools
 from my_agent_crew.config import Route
 from my_agent_crew.config_browser import BrowserSettings
 from my_agent_crew.llm.fake import ScriptedProvider, completion
 from my_agent_crew.llm.provider import ProviderChain
 from my_agent_crew.script.scope import only_reads
+from my_agent_crew.tools.registry import Tool
+from my_agent_crew.tools.result import ToolResult
 from tests.browser_tools import parts, ref_of, talking, world
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
@@ -84,6 +86,9 @@ async def test_an_agent_that_reads_gets_the_tools_that_look_and_one_that_acts_tw
         }
         for tool in act
     ]
+    # They are the registry's own tools, and none runs beside the other calls of a message.
+    assert all(isinstance(tool, Tool) for tool in act)
+    assert not any(tool.parallel or tool.ask_reason for tool in act)
     assert not (tmp_path / "browser").exists()
 
 
@@ -118,6 +123,7 @@ async def test_each_tool_is_built_for_the_agent_it_is_given_to(w):
     assert first == t.SHOT_SAVED.format(label="t1", path=f"data/screenshots/{picture.name}")
     assert parts(shot.output)[1] == said[: room(3_000, first)]
     assert len(provider.requests) == 1 and shot.metered
+    assert isinstance(shot, ToolResult) and shot.cost_usd == 0.001  # what the chain charged
 
     # And the one that acts judges the page by the same hosts.
     ref = ref_of(outline, "Xem")

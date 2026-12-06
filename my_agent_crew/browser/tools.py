@@ -1,27 +1,79 @@
-"""The browser tools one agent is given.
+"""The browser tools one agent is given, as the registry's tools.
 
-None where the machine has no browser to start, and none where the agent's own file leaves
-the browser off. An agent that reads pages gets the six tools that open, look and keep a
-copy; one that acts gets the two that do something to a page beside them. The `browser` key
-decides this and nothing else does: its `tools:` list neither brings one nor takes one away."""
+The package builds them with the engine's ports: whose tabs a call sees is its
+conversation's, a path the model gives is held to the workspace as every file tool holds it,
+pictures are read by the agent's vision chain, and every host is counted like any other
+call out. What each tool decides about asking first carries over as it is."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from my_agent_crew.browser.kit import Kit
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.pool import BrowserPool
-from my_agent_crew.browser.screenshot import build_screenshot
-from my_agent_crew.browser.tools_act import build_act
-from my_agent_crew.browser.tools_download import build_download
-from my_agent_crew.browser.tools_pdf import build_pdf
-from my_agent_crew.browser.tools_read import build_snapshot, build_tabs, build_text
-from my_agent_crew.config_browser import BrowserSettings
+from agent_browser import tool as package
+from agent_browser.pool import BrowserPool
+from agent_browser.ports import VisionError
+from agent_browser.settings import BrowserSettings
+from agent_browser.tools import build_browser_tools as build_package_tools
+
+from my_agent_crew.agent.turn_context import turn_conversation_id
+from my_agent_crew.llm.provider import ProviderError
 from my_agent_crew.script.limits import RAW_LIMIT
-from my_agent_crew.tools.registry import Tool
+from my_agent_crew.tools.image import describe
+from my_agent_crew.tools.registry import Tool, ToolRunner
+from my_agent_crew.tools.result import ToolResult
+from my_agent_crew.tools.workspace import resolve_inside
+
+
+@dataclass(frozen=True)
+class BrowserTool(Tool):
+    """A tool that comes with an agent's `browser` key instead of from its own list."""
+
+    def to_dict(self) -> dict[str, Any]:
+        # For the owner's screens: it follows the agent's `browser` key, not its allow-list.
+        return {**super().to_dict(), "with_browser": True}
+
+
+@dataclass(frozen=True)
+class ChainVision:
+    """The agent's vision chain, as the package's `Vision` port."""
+
+    chain: Any
+
+    async def describe(self, url: str, question: str) -> tuple[str, float | None]:
+        try:
+            return await describe(self.chain, url, question)
+        except ProviderError as exc:
+            raise VisionError(str(exc)) from exc
+
+
+def owner() -> str | None:
+    return turn_conversation_id() or None
+
+
+def engine_runner(run: package.Runner) -> ToolRunner:
+    async def wrapped(args: dict[str, Any]) -> str | ToolResult:
+        out = await run(args)
+        if isinstance(out, package.ToolResult):
+            return ToolResult(out.ok, out.output, cost_usd=out.cost_usd, metered=out.metered)
+        return out
+
+    return wrapped
+
+
+def engine_tool(made: package.Tool) -> BrowserTool:
+    return BrowserTool(
+        name=made.name,
+        description=made.description,
+        parameters=made.parameters,
+        run=engine_runner(made.run),
+        requires_approval=made.requires_approval,
+        ask_when=made.ask_when,
+        allow_when=made.allow_when,
+        replay_safe=made.replay_safe,
+    )
 
 
 def build_browser_tools(
@@ -34,21 +86,19 @@ def build_browser_tools(
     vision: Any = None,
     write_paths: Sequence[str] = (),
 ) -> list[Tool]:
-    """`settings` are the agent's own; `limit` is what its registry cuts an answer at;
-    `vision` the chain its pictures are read by, when the machine has one; `write_paths` the
-    folders its files are held to."""
-    if pool is None or not settings.reads:
-        return []
-    # A script reads an answer through a registry of its own and keeps this much of it: an
-    # answer sized to an agent's cap above that would be cut there, fence and all.
-    kit = Kit(pool, agent_id, settings, workspace, min(limit, RAW_LIMIT), vision)
-    tools = [
-        build_navigate(kit),
-        build_snapshot(kit),
-        build_text(kit),
-        build_tabs(kit),
-        build_screenshot(kit, write_paths),
-        build_pdf(kit, write_paths),
-    ]
-    acting = [build_act(kit), build_download(kit, write_paths)]
-    return [*tools, *acting] if settings.acts else tools
+    """`limit` is what the agent's registry cuts an answer at; `vision` its vision chain,
+    when the machine has one."""
+    made = build_package_tools(
+        pool,
+        agent_id,
+        settings,
+        workspace,
+        # A script reads an answer through a registry of its own and keeps this much of it:
+        # an answer sized to an agent's cap above that would be cut there, fence and all.
+        min(limit, RAW_LIMIT),
+        vision=None if vision is None else ChainVision(vision),
+        write_paths=write_paths,
+        owner=owner,
+        inside=resolve_inside,
+    )
+    return [engine_tool(tool) for tool in made]

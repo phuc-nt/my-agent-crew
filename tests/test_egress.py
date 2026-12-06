@@ -9,9 +9,9 @@ from datetime import date, timedelta
 
 import httpx
 import pytest
+from agent_browser.proxy import FilteringProxy
 
 from my_agent_crew import egress
-from my_agent_crew.browser.proxy import FilteringProxy
 from my_agent_crew.egress import BATCH_CALLS, BATCH_SECONDS, COUNTER, INVALID, EgressCounter
 from my_agent_crew.llm.anthropic import AnthropicProvider
 from my_agent_crew.llm.openrouter import OpenRouterProvider
@@ -232,7 +232,7 @@ async def test_an_mcp_server_called_over_http_is_counted_by_its_host(kept):
 async def test_the_browser_proxy_counts_the_host_of_a_connection_it_opens_and_no_refused_one(kept):
     names = {"shop.test": ["127.0.0.1"], "inside.test": ["127.0.0.1"]}
     with sites({"/trang": "chào"}) as [shop]:
-        proxy = FilteringProxy(resolver=lambda host: names[host], allow=only(shop))
+        proxy = FilteringProxy(resolver=lambda host: names[host], allow=only(shop), egress=COUNTER)
         await proxy.start()
         try:
             page = f"http://shop.test:{shop.port}/trang?khoa={SECRET}"

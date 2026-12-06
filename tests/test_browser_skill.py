@@ -6,7 +6,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from my_agent_crew.browser.pool import BrowserPool
+from agent_browser.pool import BrowserPool
+
 from my_agent_crew.browser.tools import build_browser_tools
 from my_agent_crew.config_browser import BROWSER_ACT, BrowserSettings
 from my_agent_crew.skills.loader import load_skills

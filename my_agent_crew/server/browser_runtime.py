@@ -18,11 +18,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from my_agent_crew.browser.install import NO_BROWSER, NO_PACKAGE, Installed, installed
-from my_agent_crew.browser.login import LoginWindows
-from my_agent_crew.browser.pool import BrowserPool
+from agent_browser.install import NO_BROWSER, NO_PACKAGE, Installed, installed
+from agent_browser.login import LoginWindows
+from agent_browser.pool import BrowserPool
+
 from my_agent_crew.browser.tools import build_browser_tools
 from my_agent_crew.config_browser import CHANNELS, BrowserSettings, browser_root, profile_dir
+from my_agent_crew.egress import COUNTER
 from my_agent_crew.tools.private_paths import keep_private
 from my_agent_crew.tools.registry import Tool
 
@@ -121,7 +123,8 @@ def build_browsers(settings: Settings, env: Mapping[str, str]) -> Browsers:
     keep_private(root)
     browsers = Browsers(root, own, installed(own.channel, env))
     if own.enabled and browsers.found.ok:
-        browsers.pool = BrowserPool(root, own)
+        # Every host a browser opens is a call out like any other, counted with the rest.
+        browsers.pool = BrowserPool(root, own, egress=COUNTER)
         browsers.windows = LoginWindows(browsers.pool)
     elif own.enabled:
         command = browsers.install_command

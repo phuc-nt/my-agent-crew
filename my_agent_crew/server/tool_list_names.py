@@ -15,9 +15,10 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
 
+from agent_browser.kit import BROWSER_TOOLS
+
 from my_agent_crew.agents import AgentProfile
 from my_agent_crew.agents.roster import DELEGATE_TOOL_NAME
-from my_agent_crew.browser.kit import BROWSER_TOOLS
 from my_agent_crew.mcp.tool_search import SEARCH_TOOL
 from my_agent_crew.mcp.tools import PREFIX
 from my_agent_crew.script.scope import SCRIPT_TOOL

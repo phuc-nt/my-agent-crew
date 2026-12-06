@@ -11,9 +11,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
-from my_agent_crew.browser import logins
-from my_agent_crew.browser.logins import (
+from agent_browser import logins
+from agent_browser.logins import (
     FILE,
     TOLD,
     kept,
@@ -23,6 +22,7 @@ from my_agent_crew.browser.logins import (
     told,
     untold,
 )
+
 from my_agent_crew.config_browser import profile_dir
 from tests.browser_servers import Site, browsers
 

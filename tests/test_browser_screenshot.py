@@ -12,15 +12,15 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from agent_browser import screenshot as s
+from agent_browser.fence import room
+from agent_browser.navigate import build_navigate
+from agent_browser.screenshot import build_screenshot
+from agent_browser.tool import ToolResult
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_fence as f
 from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser import screenshot as s
-from my_agent_crew.browser.fence import room
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.screenshot import build_screenshot
 from my_agent_crew.config import Route
 from my_agent_crew.llm.fake import ScriptedProvider, completion
 from my_agent_crew.llm.provider import ProviderChain, ProviderError
@@ -30,8 +30,8 @@ from my_agent_crew.texts import (
     WORKSPACE_ESCAPE,
     WORKSPACE_WRITE_OUTSIDE,
 )
-from my_agent_crew.tools.registry import ToolError, ToolResult
-from tests.browser_tools import parts, talking, under, world
+from my_agent_crew.tools.registry import ToolError
+from tests.browser_tools import engine_kit, parts, talking, under, world
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
@@ -102,7 +102,7 @@ def saved(name: str, label: str = "t1") -> str:
 
 def at(w, workspace: Path, *write_paths: str):
     """The tool of an agent whose workspace is `workspace`, held to `write_paths`."""
-    kit = k.Kit(w.pool, "coach", w.kit().settings, workspace, 20_000)
+    kit = engine_kit(w.pool, "coach", w.kit().settings, workspace, 20_000)
     return build_screenshot(kit, write_paths)
 
 

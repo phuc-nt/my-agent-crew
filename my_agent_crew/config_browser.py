@@ -1,22 +1,26 @@
-"""The browser the crew owns: whether the machine has one at all, which Chromium it starts and
-how long an unused one stays up. An agent's own file says whether that agent may read pages
-or also act on them (`agents/profile_browser.py`); nothing here turns it on for anyone.
+"""The browser the crew owns, as its config file and environment set it: whether the machine
+has one at all, which Chromium it starts and how long an unused one stays up. The settings
+themselves are the `agent_browser` package's. An agent's own file says whether that agent may
+read pages or also act on them (`agents/profile_browser.py`); nothing here turns it on.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from pathlib import Path
+
+from agent_browser.settings import (  # noqa: F401  (the crew names them from here)
+    BROWSER_ACT,
+    BROWSER_MODES,
+    BROWSER_OFF,
+    BROWSER_READ,
+    CHANNELS,
+    BrowserSettings,
+    profile_dir,
+)
 
 from my_agent_crew.config_parse import as_bool
 from my_agent_crew.texts_browser import DEFAULT_ASK_WORDS
-
-# What an agent's `browser` key may say, from nothing to the most.
-BROWSER_OFF, BROWSER_READ, BROWSER_ACT = "off", "read", "act"
-BROWSER_MODES = (BROWSER_OFF, BROWSER_READ, BROWSER_ACT)
-# The Chromium Playwright ships, pinned with the package, or the Chrome installed here.
-CHANNELS = ("chromium", "chrome")
 
 
 def browser_root(home: Path) -> Path:
@@ -24,40 +28,6 @@ def browser_root(home: Path) -> Path:
     one place under the crew home no file tool and no sandboxed command goes into, and it
     is named here once so the server that closes it and the browser that fills it agree."""
     return home / "browser"
-
-
-def profile_dir(root: Path, agent_id: str) -> Path:
-    """The folder one agent's browser keeps its logins in. An id that is not one plain
-    name would be a folder somewhere else, another agent's among them."""
-    if Path(agent_id).name != agent_id or agent_id in ("", ".", ".."):
-        raise ValueError(f"not an agent id: {agent_id!r}")
-    return root / agent_id
-
-
-@dataclass(frozen=True)
-class BrowserSettings:
-    enabled: bool = False
-    channel: str = "chromium"
-    # An agent's browser nobody used for this long is stopped; the next call starts it again.
-    idle_minutes: int = 10
-    # Tabs one agent's browser holds at once, over all its conversations.
-    max_tabs: int = 5
-    # Element names that stop an action for a person. Empty turns this soft guard off; the
-    # hard refusals (private addresses, password fields) are code and stay.
-    ask_patterns: tuple[str, ...] = DEFAULT_ASK_WORDS
-    # The two below are set only by an agent's own file.
-    mode: str = BROWSER_OFF
-    # Hosts the agent goes to without asking, and outside which it always asks. Empty means
-    # no list: every navigation is asked for like any other change.
-    hosts: tuple[str, ...] = ()
-
-    @property
-    def reads(self) -> bool:
-        return self.enabled and self.mode != BROWSER_OFF
-
-    @property
-    def acts(self) -> bool:
-        return self.enabled and self.mode == BROWSER_ACT
 
 
 def browser_settings(env: Mapping[str, str], file_values: Mapping[str, object]) -> BrowserSettings:

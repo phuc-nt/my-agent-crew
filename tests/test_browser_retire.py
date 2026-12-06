@@ -7,12 +7,12 @@ from __future__ import annotations
 import asyncio
 
 import pytest
+from agent_browser import pool as pool_module
+from agent_browser.kit import Kit
+from agent_browser.proxy import FilteringProxy
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser import pool as pool_module
-from my_agent_crew.browser.kit import Kit
-from my_agent_crew.browser.proxy import FilteringProxy
 from my_agent_crew.config_browser import profile_dir
 from my_agent_crew.server.browser_runtime import Browsers
 from my_agent_crew.tools.registry import ToolError

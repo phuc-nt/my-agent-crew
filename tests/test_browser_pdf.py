@@ -9,15 +9,15 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from agent_browser import downloads as dl
+from agent_browser import kit as k
+from agent_browser import tools_files
+from agent_browser.navigate import build_navigate
+from agent_browser.tools_files import FOLDER, size_said
+from agent_browser.tools_pdf import build_pdf
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_files as f
-from my_agent_crew.browser import downloads as dl
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser import tools_files
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.tools_files import FOLDER, size_said
-from my_agent_crew.browser.tools_pdf import build_pdf
 from my_agent_crew.texts import WORKSPACE_ESCAPE, WORKSPACE_WRITE_OUTSIDE
 from my_agent_crew.tools.registry import ToolError
 from tests.browser_tools import talking, under, world
@@ -80,8 +80,8 @@ async def test_the_tool_only_looks_so_nobody_is_asked_and_a_script_may_call_it(w
     tool = build_pdf(w.kit("nobody"))
 
     assert (tool.name, tool.requires_approval) == (k.PDF, False)
-    assert (tool.replay_safe, tool.parallel) == (True, False)
-    assert tool.ask_when is None and tool.allow_when is None and tool.ask_reason is None
+    assert tool.replay_safe is True
+    assert tool.ask_when is None and tool.allow_when is None
     assert tool.parameters["required"] == []
     assert set(tool.parameters["properties"]) == {"tab", "save_as"}
     assert tool.to_dict()["with_browser"] is True

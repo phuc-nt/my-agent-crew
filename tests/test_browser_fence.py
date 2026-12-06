@@ -5,13 +5,13 @@ answer is the real one."""
 from __future__ import annotations
 
 import pytest
+from agent_browser import fence
 from playwright.async_api import Error
 from playwright.async_api import TimeoutError as BrowserTimeout
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_fence as f
 from my_agent_crew import texts_browser_tools as d
-from my_agent_crew.browser import fence
 from my_agent_crew.texts import OUTPUT_TRUNCATED, TOOL_FAILED
 from my_agent_crew.texts_kit import TOOL_HOOK_NOTE
 from my_agent_crew.tools.registry import Tool, ToolRegistry
@@ -53,17 +53,17 @@ def test_a_fence_is_made_anew_for_each_answer():
 def test_the_room_for_a_page_is_what_the_cap_leaves_and_nothing_under_a_small_one():
     lines = sum(len(part) + 1 for part in fence.fence())
 
-    assert fence.room(20_000) == 20_000 - lines - fence.NOTE_ROOM - fence.CUT_ROOM
+    assert fence.room(20_000) == 20_000 - lines - fence.NOTE_ROOM - fence.cut_room()
     assert fence.room(20_000, "Tab t1", "Địa chỉ: x") == fence.room(20_000) - 7 - 11
     # No floor: room a cap does not have would be taken from the closing line.
     assert fence.room(600) == 0 and fence.room(0) == 0
-    assert fence.room(lines + fence.NOTE_ROOM + fence.CUT_ROOM + 1) == 1
+    assert fence.room(lines + fence.NOTE_ROOM + fence.cut_room() + 1) == 1
 
 
 def test_the_room_kept_free_holds_what_the_registry_and_the_tools_write_afterwards():
     for dropped in (1, 8_000, 200_000, 10**9):
-        assert len(OUTPUT_TRUNCATED.format(dropped=dropped)) <= fence.CUT_ROOM
-    assert fence.FAILED_ROOM == len(TOOL_FAILED.format(error="")) > 0
+        assert len(OUTPUT_TRUNCATED.format(dropped=dropped)) <= fence.cut_room()
+    assert fence.failed_room() == len(TOOL_FAILED.format(error="")) > 0
     # What a tool writes once the page's own text is sized, at the most it can be written.
     listed = t.PAGE_LISTED.format(shown=10**6, total=10**6)
     new = d.PAGE_NEW.format(count=10**6)  # said of the marks an outline was given with
@@ -106,12 +106,12 @@ def test_an_answer_is_its_lines_and_the_page_fenced_under_them():
 
 def test_an_answer_with_no_room_for_the_page_says_so_in_place_of_it():
     empty = len(fence.answer(10**6, [SAID], ""))
-    most = LIMIT - fence.CUT_ROOM - empty
+    most = LIMIT - fence.cut_room() - empty
 
     fits = fence.answer(LIMIT, [SAID], "x" * most)
     over = fence.answer(LIMIT, [SAID], "x" * (most + 1))
 
-    assert under(fits) == (SAID, "x" * most) and len(fits) + fence.CUT_ROOM == LIMIT
+    assert under(fits) == (SAID, "x" * most) and len(fits) + fence.cut_room() == LIMIT
     assert over == f"{SAID}\n{f.NO_ROOM.format(limit=LIMIT)}"
     assert fence.answer(LIMIT, [], "x" * (most + 99)) == f.NO_ROOM.format(limit=LIMIT)
 
@@ -119,9 +119,9 @@ def test_an_answer_with_no_room_for_the_page_says_so_in_place_of_it():
 @pytest.mark.asyncio
 async def test_a_note_the_registry_adds_never_costs_an_answer_its_closing_line():
     """The registry cuts what a hook's note pushed past the cap, from the end."""
-    most = LIMIT - fence.CUT_ROOM - len(fence.answer(10**6, [SAID], ""))
+    most = LIMIT - fence.cut_room() - len(fence.answer(10**6, [SAID], ""))
 
-    for size in range(most - 2, most + fence.CUT_ROOM + 3):
+    for size in range(most - 2, most + fence.cut_room() + 3):
 
         async def run(args, size=size):
             return fence.answer(LIMIT, [SAID], "x" * size)
@@ -139,11 +139,11 @@ async def test_a_failure_keeps_its_details_whole_or_leaves_them_out():
     """The registry writes its own words before a failure: they take room too."""
     said, wide = t.NAV_REFUSED, 10**6
     empty = len(str(fence.failure(wide, said, "")))
-    most = LIMIT - fence.CUT_ROOM - fence.FAILED_ROOM - empty
+    most = LIMIT - fence.cut_room() - fence.failed_room() - empty
 
     assert under(str(fence.failure(LIMIT, said, "x" * most))) == (said, "x" * most)
     assert str(fence.failure(LIMIT, said, "x" * (most + 1))) == said
-    for size in range(most - 2, most + fence.CUT_ROOM + fence.FAILED_ROOM + 3):
+    for size in range(most - 2, most + fence.cut_room() + fence.failed_room() + 3):
 
         async def run(args, size=size):
             raise fence.failure(LIMIT, said, "x" * size)

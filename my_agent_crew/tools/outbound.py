@@ -19,9 +19,10 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+from agent_browser.policy import host_allowed, host_of
+
 from my_agent_crew import texts_outbound as t
 from my_agent_crew.agent.turn_context import DELEGATE, turn_conversation_id
-from my_agent_crew.browser.policy import host_allowed, host_of
 
 if TYPE_CHECKING:
     from my_agent_crew.store import Store

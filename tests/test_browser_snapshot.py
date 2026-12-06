@@ -6,9 +6,8 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-
-from my_agent_crew.browser.policy import AskWords
-from my_agent_crew.browser.snapshot import (
+from agent_browser.policy import AskWords
+from agent_browser.snapshot import (
     Line,
     Node,
     Shown,
@@ -18,7 +17,8 @@ from my_agent_crew.browser.snapshot import (
     traits,
     with_mark,
 )
-from my_agent_crew.browser.snapshot_view import LIST, NEW, QUERY, TREE, added, view
+from agent_browser.snapshot_view import LIST, NEW, QUERY, TREE, added, view
+
 from my_agent_crew.texts_browser import DEFAULT_ASK_WORDS
 
 ASK = AskWords(DEFAULT_ASK_WORDS)

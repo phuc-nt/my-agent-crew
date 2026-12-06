@@ -16,17 +16,17 @@ from typing import Any
 import httpx
 import pytest
 import pytest_asyncio
+from agent_browser.console import LOCKED, NONE, OPEN
+from agent_browser.install import NO_BROWSER, Installed
+from agent_browser.kit import NAVIGATE, SNAPSHOT, TABS
+from agent_browser.launch import Stuck
+from agent_browser.login import OPEN_SECONDS
+from agent_browser.logins import FILE, TOLD, read, recalled
 from playwright.async_api import Error as BrowserError
 
 from my_agent_crew import texts
 from my_agent_crew import texts_browser as told_to_a_model
 from my_agent_crew import texts_browser_login as said
-from my_agent_crew.browser.console import LOCKED, NONE, OPEN
-from my_agent_crew.browser.install import NO_BROWSER, Installed
-from my_agent_crew.browser.kit import NAVIGATE, SNAPSHOT, TABS
-from my_agent_crew.browser.launch import Stuck
-from my_agent_crew.browser.login import OPEN_SECONDS
-from my_agent_crew.browser.logins import FILE, TOLD, read, recalled
 from my_agent_crew.config_browser import browser_root
 from my_agent_crew.server import browser_runtime
 from my_agent_crew.server.app import create_app

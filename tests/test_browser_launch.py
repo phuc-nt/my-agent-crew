@@ -21,9 +21,8 @@ from types import SimpleNamespace
 
 import playwright
 import pytest
-
-from my_agent_crew.browser import launch as launch_module
-from my_agent_crew.browser.launch import (
+from agent_browser import launch as launch_module
+from agent_browser.launch import (
     ACTION_MS,
     ARGS,
     DRIVER_OFF,
@@ -38,6 +37,7 @@ from my_agent_crew.browser.launch import (
     prepare,
     shut_down,
 )
+
 from tests.browser_servers import browsers, drivers, sites
 
 COOKIE = 0x2112A442

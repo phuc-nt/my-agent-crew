@@ -13,12 +13,12 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from agent_browser.policy import host_of
+from agent_browser.pool import Session
+from agent_browser.tabs import JOB_OWNER, Tab
 from fastapi import APIRouter, HTTPException
 
 from my_agent_crew import texts_browser_web as t
-from my_agent_crew.browser.policy import host_of
-from my_agent_crew.browser.pool import Session
-from my_agent_crew.browser.tabs import JOB_OWNER, Tab
 from my_agent_crew.server.agent_edit_common import existing
 from my_agent_crew.server.deps import Rt
 from my_agent_crew.server.routes_browser_login import login_told, logins_told

@@ -5,16 +5,17 @@ says, so the cases a real browser would not produce on demand are covered too.""
 from __future__ import annotations
 
 import pytest
+from agent_browser import act as a
+from agent_browser import kit as k
+from agent_browser.act_page import current
+from agent_browser.pool import BrowserPool
+from agent_browser.snapshot import Node, Shown, read
+from agent_browser.tabs import Tab
 
 from my_agent_crew import texts_browser as t
-from my_agent_crew.browser import act as a
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser.act_page import current
-from my_agent_crew.browser.pool import BrowserPool
-from my_agent_crew.browser.snapshot import Node, Shown, read
-from my_agent_crew.browser.tabs import Tab
 from my_agent_crew.config_browser import BrowserSettings
 from my_agent_crew.tools.registry import ToolError
+from tests.browser_tools import engine_kit
 
 A, B = "http://shop.test/a", "http://shop.test/b"
 SHOWN = '- button "Tìm" [ref=e2]\n- listitem [ref=e3]:\n  - text: Áo sơ mi'
@@ -53,7 +54,7 @@ def kit(tmp_path, monkeypatch):
     monkeypatch.setattr(k, "SETTLE_SECONDS", 0)
     own = BrowserSettings(enabled=True, mode="act")
     # A pool that is never asked for a browser starts none.
-    return k.Kit(BrowserPool(tmp_path / "browser", own), "coach", own, tmp_path, 20_000)
+    return engine_kit(BrowserPool(tmp_path / "browser", own), "coach", own, tmp_path, 20_000)
 
 
 def tab_on(kit, page: Page, shown: str = SHOWN, url: str = A) -> Tab:

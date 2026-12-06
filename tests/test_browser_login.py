@@ -17,14 +17,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
-from my_agent_crew import texts_browser as t
-from my_agent_crew.browser import launch as launch_module
-from my_agent_crew.browser import login as login_module
-from my_agent_crew.browser import pool as pool_module
-from my_agent_crew.browser.console import LOCKED, NONE, OPEN, read_console
-from my_agent_crew.browser.launch import launch
-from my_agent_crew.browser.login import (
+from agent_browser import launch as launch_module
+from agent_browser import login as login_module
+from agent_browser import pool as pool_module
+from agent_browser.console import LOCKED, NONE, OPEN, read_console
+from agent_browser.launch import launch
+from agent_browser.login import (
     BUSY,
     GONE,
     HEADED,
@@ -36,10 +34,12 @@ from my_agent_crew.browser.login import (
     LoginWindows,
     Refused,
 )
-from my_agent_crew.browser.logins import recalled
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.pool import BrowserPool, Reserved
-from my_agent_crew.browser.proxy import FilteringProxy
+from agent_browser.logins import recalled
+from agent_browser.navigate import build_navigate
+from agent_browser.pool import BrowserPool, Reserved
+from agent_browser.proxy import FilteringProxy
+
+from my_agent_crew import texts_browser as t
 from my_agent_crew.config_browser import BrowserSettings, profile_dir
 from my_agent_crew.texts_browser_login import LOGIN_OPEN
 from my_agent_crew.tools.registry import ToolError

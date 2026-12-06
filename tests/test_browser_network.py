@@ -5,9 +5,9 @@ of an address before a tab is opened."""
 from __future__ import annotations
 
 import pytest
+from agent_browser.network import always_refused, check_url, is_local, reachable
 
 from my_agent_crew import texts_browser as t
-from my_agent_crew.browser.network import always_refused, check_url, is_local, reachable
 from my_agent_crew.tools.registry import ToolError
 from my_agent_crew.tools.web import is_private
 

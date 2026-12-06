@@ -1,6 +1,27 @@
 version = 1
 revision = 3
 requires-python = ">=3.12"
+resolution-markers = [
+    "python_full_version >= '3.14'",
+    "python_full_version < '3.14'",
+]
+
+[manifest]
+members = [
+    "agent-browser",
+    "my-agent-crew",
+]
+
+[[package]]
+name = "agent-browser"
+version = "0.1.0"
+source = { editable = "packages/agent-browser" }
+dependencies = [
+    { name = "playwright" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "playwright", specifier = ">=1.63,<1.64" }]
 
 [[package]]
 name = "annotated-doc"
@@ -351,11 +372,11 @@ name = "my-agent-crew"
 version = "0.43.0"
 source = { editable = "." }
 dependencies = [
+    { name = "agent-browser" },
     { name = "cryptography" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "pillow" },
-    { name = "playwright" },
     { name = "pydantic" },
     { name = "pypdf" },
     { name = "pypdfium2" },
@@ -374,11 +395,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "agent-browser", editable = "packages/agent-browser" },
     { name = "cryptography", specifier = ">=44" },
     { name = "fastapi", specifier = ">=0.136" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "pillow", specifier = ">=11.0" },
-    { name = "playwright", specifier = ">=1.63,<1.64" },
     { name = "pydantic", specifier = ">=2.13" },
     { name = "pypdf", specifier = ">=5.1" },
     { name = "pypdfium2", specifier = ">=4.30" },

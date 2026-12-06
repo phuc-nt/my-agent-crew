@@ -9,10 +9,10 @@ import contextlib
 from pathlib import Path
 
 import pytest
+from agent_browser import downloads as dl
+from agent_browser.downloads import FOLDER, Downloads, fresh
 
 from my_agent_crew import texts_browser_files as f
-from my_agent_crew.browser import downloads as dl
-from my_agent_crew.browser.downloads import FOLDER, Downloads, fresh
 from my_agent_crew.tools.registry import ToolError
 
 

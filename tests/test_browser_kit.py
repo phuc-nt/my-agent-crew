@@ -6,18 +6,19 @@ is a stand-in that answers as scripted. (How an answer is fenced and sized:
 from __future__ import annotations
 
 import pytest
+from agent_browser import kit as k
+from agent_browser import report
+from agent_browser.pool import BrowserPool
+from agent_browser.snapshot import Node, Shown
+from agent_browser.tabs import JOB_OWNER
 from playwright.async_api import Error
 from playwright.async_api import TimeoutError as BrowserTimeout
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser import report
-from my_agent_crew.browser.pool import BrowserPool
-from my_agent_crew.browser.snapshot import Node, Shown
-from my_agent_crew.browser.tabs import JOB_OWNER
 from my_agent_crew.config_browser import BrowserSettings
 from my_agent_crew.tools.registry import ToolError
+from tests.browser_tools import engine_kit
 
 A, B = "http://shop.test/a", "http://shop.test/b"
 OUTLINE = '- button "Tìm" [ref=e2]'
@@ -52,7 +53,7 @@ def kit(tmp_path, monkeypatch):
     monkeypatch.setattr(k, "SETTLE_SECONDS", 0)
     own = BrowserSettings(enabled=True, mode="act")
     # A pool that is never asked for a browser starts none.
-    return k.Kit(BrowserPool(tmp_path / "browser", own), "coach", own, tmp_path, 20_000)
+    return engine_kit(BrowserPool(tmp_path / "browser", own), "coach", own, tmp_path, 20_000)
 
 
 async def test_a_page_that_stays_where_it_is_is_drawn_once(kit):

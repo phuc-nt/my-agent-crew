@@ -4,11 +4,11 @@ here: the arguments of a call, a key, a field's own description, a name."""
 from __future__ import annotations
 
 import pytest
+from agent_browser import act as a
+from agent_browser.policy import AskWords
+from agent_browser.snapshot import Node
 
 from my_agent_crew import texts_browser as t
-from my_agent_crew.browser import act as a
-from my_agent_crew.browser.policy import AskWords
-from my_agent_crew.browser.snapshot import Node
 from my_agent_crew.texts import WORKSPACE_ESCAPE
 from my_agent_crew.tools.registry import ToolError
 

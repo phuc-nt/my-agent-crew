@@ -14,7 +14,8 @@ from contextlib import asynccontextmanager, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from my_agent_crew.browser.pool import BrowserPool
+from agent_browser.pool import BrowserPool
+
 from my_agent_crew.config_browser import BrowserSettings
 
 # A body is text, or a list of text and pauses in seconds for a page that comes in pieces.

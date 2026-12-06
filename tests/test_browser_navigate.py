@@ -7,15 +7,16 @@ import time
 
 import pytest
 import pytest_asyncio
+from agent_browser import navigate
+from agent_browser.navigate import build_navigate
+from agent_browser.policy import host_of
 from playwright.async_api import Error
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_fence as f
 from my_agent_crew.agent.tool_gate import ASK, RUN, verdict
 from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser import navigate
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.policy import host_of
+from my_agent_crew.browser.tools import engine_tool
 from my_agent_crew.texts_browser_files import NAV_IS_FILE
 from my_agent_crew.tools.registry import ToolError
 from tests.browser_servers import Site, browsers, sites
@@ -349,8 +350,8 @@ async def test_nobody_is_asked_about_an_address_that_is_refused_whatever_they_sa
     """A yes would change nothing. The call goes straight to its refusal instead: for an
     agent with hosts of its own and for one with none, watched or left to itself."""
     free, held = (
-        build_navigate(w.kit("never")),
-        build_navigate(w.kit("never", hosts=("shop.example", "localhost"))),
+        engine_tool(build_navigate(w.kit("never"))),
+        engine_tool(build_navigate(w.kit("never", hosts=("shop.example", "localhost")))),
     )
     private = [
         "http://10.0.0.5/",

@@ -9,9 +9,9 @@ from collections.abc import Sequence
 from functools import partial
 
 import httpx
+from agent_browser.pool import BrowserPool
 
 from my_agent_crew.agents import AgentProfile
-from my_agent_crew.browser.pool import BrowserPool
 from my_agent_crew.config_browser import browser_root
 from my_agent_crew.llm.metered_chain import MeteredChain
 from my_agent_crew.llm.provider import ProviderChain

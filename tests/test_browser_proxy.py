@@ -9,8 +9,8 @@ import asyncio
 import base64
 
 import pytest
+from agent_browser.proxy import MARK, USER, FilteringProxy
 
-from my_agent_crew.browser.proxy import MARK, USER, FilteringProxy
 from tests.browser_servers import Recorder, ask, only, sites
 
 

@@ -11,16 +11,25 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+from agent_browser.kit import Kit
+from agent_browser.pool import BrowserPool
+
 from my_agent_crew import texts_browser_fence as f
 from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser.kit import Kit
-from my_agent_crew.browser.pool import BrowserPool
+from my_agent_crew.browser.tools import ChainVision, owner
 from my_agent_crew.config_browser import BrowserSettings
+from my_agent_crew.tools.workspace import resolve_inside
 from tests.browser_servers import Page, Site, local_names
 
 FENCE = re.compile(r"^<<<TRANG ([0-9a-f]{16})\n(.*)\nTRANG \1>>>\Z", re.S | re.M)
 # A fence wherever it stands in what a registry answered, with a note after it or none.
 WHOLE = re.compile(r"^<<<TRANG ([0-9a-f]{16})\n(.*?)\nTRANG \1>>>$", re.S | re.M)
+
+
+def engine_kit(pool, agent, settings, workspace, limit, vision=None) -> Kit:
+    """A kit with the engine's ports, as `my_agent_crew.browser.tools` builds one."""
+    seen = None if vision is None else ChainVision(vision)
+    return Kit(pool, agent, settings, workspace, limit, seen, owner, resolve_inside)
 
 
 @dataclasses.dataclass
@@ -35,7 +44,7 @@ class World:
         """The tools' view for one agent, which may act unless told otherwise."""
         vision = own.pop("vision", None)
         settings = dataclasses.replace(self.pool.settings, **{"mode": "act", **own})
-        return Kit(self.pool, agent, settings, self.workspace, limit, vision)
+        return engine_kit(self.pool, agent, settings, self.workspace, limit, vision)
 
     def tab(self, owner: str, label: str = "", agent: str = "coach"):
         return self.pool.peek(agent, owner, label)

@@ -9,15 +9,15 @@ import re
 
 import pytest
 import pytest_asyncio
+from agent_browser import act_page, tools_act
+from agent_browser import kit as k
+from agent_browser.navigate import build_navigate
+from agent_browser.tools_act import build_act
+from agent_browser.tools_read import build_snapshot
 from playwright.async_api import Error as BrowserError
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_tools as d
-from my_agent_crew.browser import act_page, tools_act
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.tools_act import build_act
-from my_agent_crew.browser.tools_read import build_snapshot
 from my_agent_crew.texts import WORKSPACE_ESCAPE
 from my_agent_crew.tools.registry import ToolError
 from tests.browser_tools import parts, ref_of, talking, world
@@ -248,8 +248,8 @@ async def test_the_tool_stops_for_a_person_by_its_own_rule_and_is_not_one_to_run
     tool = build_act(w.kit())
 
     assert (tool.name, tool.requires_approval) == ("browser_act", True)
-    assert (tool.replay_safe, tool.parallel) == (False, False)
-    assert tool.ask_when is not None and tool.allow_when is None and tool.ask_reason is None
+    assert tool.replay_safe is False
+    assert tool.ask_when is not None and tool.allow_when is None
     assert tool.parameters["required"] == ["kind", "ref", "name"]
     assert set(tool.parameters["properties"]) == {
         *("kind", "ref", "name", "text", "key", "value", "path", "tab", "timeout_s")

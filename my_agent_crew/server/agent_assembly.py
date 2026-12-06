@@ -10,12 +10,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
 import httpx
+from agent_browser.pool import BrowserPool
 
 from my_agent_crew import texts
 from my_agent_crew.agent.loop import AgentDeps
 from my_agent_crew.agents import AgentProfile
 from my_agent_crew.agents.context import ensure_agent_dirs
-from my_agent_crew.browser.pool import BrowserPool
 from my_agent_crew.config import Route, Settings
 from my_agent_crew.llm.anthropic import AnthropicProvider
 from my_agent_crew.llm.fake import EchoProvider

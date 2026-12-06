@@ -5,8 +5,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from my_agent_crew.browser.console import OPEN
-from my_agent_crew.browser.install import Installed
+from agent_browser.console import OPEN
+from agent_browser.install import Installed
+
 from my_agent_crew.config import load_settings
 from my_agent_crew.server.runtime import Runtime
 from my_agent_crew.server.runtime_build import build_runtime

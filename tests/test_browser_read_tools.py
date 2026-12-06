@@ -9,20 +9,21 @@ import re
 
 import pytest
 import pytest_asyncio
+from agent_browser import kit as k
+from agent_browser import tools_read
+from agent_browser.navigate import build_navigate
+from agent_browser.pool import BrowserPool
+from agent_browser.tools_read import build_snapshot, build_tabs, build_text
 from playwright.async_api import Error
 
 from my_agent_crew import texts_browser as t
 from my_agent_crew import texts_browser_fence as f
 from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser import kit as k
-from my_agent_crew.browser import tools_read
-from my_agent_crew.browser.navigate import build_navigate
-from my_agent_crew.browser.pool import BrowserPool
-from my_agent_crew.browser.tools_read import build_snapshot, build_tabs, build_text
+from my_agent_crew.browser.tools import engine_tool
 from my_agent_crew.config_browser import BrowserSettings
 from my_agent_crew.script.scope import only_reads
 from my_agent_crew.tools.registry import ToolError, ToolRegistry
-from tests.browser_tools import parts, ref_of, talking, under, world
+from tests.browser_tools import engine_kit, parts, ref_of, talking, under, world
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
@@ -410,9 +411,9 @@ async def test_what_the_browser_raises_is_told_by_its_kind_and_its_first_line_is
 
 async def test_the_reading_tools_change_nothing_and_ask_nobody(tmp_path):
     own = BrowserSettings(enabled=True, mode="read")
-    kit = k.Kit(BrowserPool(tmp_path / "browser", own), "coach", own, tmp_path, 20_000)
+    kit = engine_kit(BrowserPool(tmp_path / "browser", own), "coach", own, tmp_path, 20_000)
     built = {
-        build.__name__: build(kit)
+        build.__name__: engine_tool(build(kit))
         for build in (build_snapshot, build_text, build_tabs, build_navigate)
     }
 

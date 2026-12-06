@@ -8,6 +8,10 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
+# A failure the model should read about and react to, not a bug. One class with the browser
+# package's, so a browser tool's failure is the registry's like any other.
+from agent_browser.tool import ToolError
+
 from my_agent_crew.config import DEFAULT_TOOL_OUTPUT_CHARS
 from my_agent_crew.llm.types import ToolSpec
 from my_agent_crew.texts import TOOL_BLOCKED_BY_HOOK, TOOL_FAILED, UNKNOWN_TOOL
@@ -24,10 +28,6 @@ logger = logging.getLogger(__name__)
 
 # The default cap; a profile's `tool_output_chars` sets its own registry's limit.
 MAX_OUTPUT_CHARS = DEFAULT_TOOL_OUTPUT_CHARS
-
-
-class ToolError(Exception):
-    """A failure the model should read about and react to, not a bug."""
 
 
 # A runner returns its text, or a `ToolResult` when it has more to say than text.

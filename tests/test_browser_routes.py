@@ -17,14 +17,8 @@ from typing import Any
 import httpx
 import pytest
 import pytest_asyncio
-
-from my_agent_crew import texts
-from my_agent_crew import texts_browser as told_to_a_model
-from my_agent_crew import texts_browser_web as told_to_the_web
-from my_agent_crew.activity.step_previews import outcome_preview
-from my_agent_crew.agent.turn_context import reading_as
-from my_agent_crew.browser.install import NO_BROWSER, Installed
-from my_agent_crew.browser.kit import (
+from agent_browser.install import NO_BROWSER, Installed
+from agent_browser.kit import (
     ACT,
     BROWSER_TOOLS,
     DOWNLOAD,
@@ -33,9 +27,15 @@ from my_agent_crew.browser.kit import (
     SCREENSHOT,
     SNAPSHOT,
 )
-from my_agent_crew.browser.launch import launch
-from my_agent_crew.browser.login import LoginWindows
-from my_agent_crew.browser.pool import BrowserPool
+from agent_browser.launch import launch
+from agent_browser.login import LoginWindows
+from agent_browser.pool import BrowserPool
+
+from my_agent_crew import texts
+from my_agent_crew import texts_browser as told_to_a_model
+from my_agent_crew import texts_browser_web as told_to_the_web
+from my_agent_crew.activity.step_previews import outcome_preview
+from my_agent_crew.agent.turn_context import reading_as
 from my_agent_crew.config_browser import browser_root
 from my_agent_crew.server import browser_runtime, routes_browser
 from my_agent_crew.server.app import create_app

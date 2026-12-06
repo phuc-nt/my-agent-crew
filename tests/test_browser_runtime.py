@@ -12,11 +12,11 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from agent_browser.install import NO_BROWSER, NO_PACKAGE, Installed
+from agent_browser.kit import ACT, BROWSER_TOOLS, NAVIGATE, READ_TOOLS
+from agent_browser.pool import BrowserPool
 
 from my_agent_crew import texts
-from my_agent_crew.browser.install import NO_BROWSER, NO_PACKAGE, Installed
-from my_agent_crew.browser.kit import ACT, BROWSER_TOOLS, NAVIGATE, READ_TOOLS
-from my_agent_crew.browser.pool import BrowserPool
 from my_agent_crew.config import load_settings
 from my_agent_crew.config_browser import BrowserSettings, browser_root, profile_dir
 from my_agent_crew.script.scope import callable_tools
@@ -461,7 +461,7 @@ async def test_a_served_crew_reaps_while_it_is_up_and_stops_every_browser_as_it_
 ):
     pools: list[Rounds] = []
 
-    def make(root: Path, settings: BrowserSettings) -> Rounds:
+    def make(root: Path, settings: BrowserSettings, **_: object) -> Rounds:
         pools.append(Rounds())
         return pools[-1]
 
