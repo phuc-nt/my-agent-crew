@@ -7588,6 +7588,20 @@ gói không được trùng với tệp nào trong `tests/`.
     ở trạng thái chưa chạy, danh sách kèm số lần chạy theo bậc; tệp sai hay ghi tên khác bị từ chối;
     `rollback` và `accept`; recipe chung được xem trước rồi mới nhập theo đúng phiên bản đã xem, xuất
     ra đúng tệp; recipe hỏng và bản sửa chờ duyệt thành thông báo trong inbox).
+  - pytest: `tests/test_browser_recipe_api_format.py` (khối `api:` được đọc đủ phần; lời gọi không
+    được nói `effect` thấp hơn method của nó hay cao hơn recipe; url chỉ tới `hosts`, không có tham
+    số trong host, header ngoài danh sách bị từ chối, `returns` phải là tên các bước đã đọc; đường dẫn
+    JSON lấy đúng giá trị; bản đồ lời gọi của site chỉ giữ tên, không giữ cookie, token hay giá trị;
+    hộp phiên gửi cookie đúng host, giữ cookie site đặt, xoá cookie `Max-Age=0`, quyền 600).
+  - pytest: `tests/test_browser_recipe_api.py` (trên site ở máy: lời gọi được tin sau năm lần khớp với
+    hai bộ giá trị, rồi chạy từ trang `/` mà không mở `/scroll`; bản đồ có hình dạng lời gọi mà không
+    có giá trị; lời gọi hỏng thì xuống chạy theo bước trong cùng lần chạy, không tính là hỏng; khi
+    browser tắt lời gọi đi không cần browser qua proxy có đếm egress, cookie site đặt được trả về
+    browser lần sau; lời gọi ghi chỉ dùng khi trang của site đã được thấy gọi nó, lần đầu hỏi kèm
+    nguyên request, mang token CSRF lấy từ meta, hỏng thì không làm lại bằng các bước; từ trong danh
+    sách hỏi ở path hay khoá body vẫn hỏi).
+  - pytest: `tests/test_browser_config.py` (`browser_map` chỉ bật khi `agent.yaml` của agent ghi
+    `true`, giá trị khác bị từ chối).
 
 ## Thanh duyệt, duyệt qua Telegram và Claude qua Anthropic API
 

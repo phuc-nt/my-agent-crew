@@ -34,6 +34,17 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   `GET/PUT /api/agents/{id}/recipes[/{name}]`, `POST .../{name}/rollback`, `.../{name}/accept`,
   `GET /api/recipes`, `GET /api/recipes/{name}/export`, `POST /api/recipes/import`. A script
   job of an agent with `script_calls: gated` runs `tools.browser_recipe(...)` with no model.
+- **A recipe's own call**: an `api:` block names the JSON call behind a recipe (method, url,
+  JSON body, `prime` for a CSRF token from a meta tag, a JSON key or a header, `expect`,
+  `returns` as paths such as `quotes[].text`). The call is first only compared to the steps;
+  after five matching runs on two sets of values it is made from a page of the site (fetch with
+  the browser's session), and falls back to the steps in the same run when it fails. With the
+  browser down it goes out with no browser from the profile's session box (cookies handed back
+  to the browser after), through the same host rule, private-address refusal and egress count.
+  A call that writes runs once the site's own page was seen making it, is asked for whole the
+  first time, and never falls back to the steps; ask words are also checked on its path, body
+  keys and `operationName`. `browser_map: true` in `agent.yaml` lets recipe runs note the calls
+  pages make, per host, by shape only (no cookie, token or value).
 
 ### Changed
 
