@@ -7559,6 +7559,33 @@ gói không được trùng với tệp nào trong `tests/`.
     trên cả năm route, `GET` tới hai route của cửa sổ là 405; tám tool, ba tool hỏi, mức đọc giữ
     sáu tool).
 
+- **hồ sơ đặt tên**:
+  - pytest: `packages/agent-browser/tests/test_profiles.py` (hồ sơ được tìm theo host cho đúng agent
+    được cho mượn; hai hồ sơ trùng host cho cùng agent bị từ chối; thư mục hồ sơ tách khỏi thư mục
+    của agent; một agent giữ, agent khác lấy được khi người giữ đã rời),
+    `tests/test_browser_profiles_config.py` (đọc từ tệp và từ env, env thay tệp; khoá lạ, host sai
+    bị từ chối; `browser_live_minutes` từ 1 tới 60; thư mục nằm dưới `<home>/browser/`, là chỗ
+    riêng), `tests/test_browser_profiles.py` (trên Chromium thật: trang của host hồ sơ mở trên hồ sơ
+    ấy, hồ sơ không mở host khác, agent thứ hai chờ, hồ sơ người đang lái không phục vụ agent nào).
+- **Live View**:
+  - pytest: `packages/agent-browser/tests/test_live_input.py` (cú chạm thành nhấn rồi thả đúng chỗ
+    trên ảnh; di chuột, cuộn, phím, chữ; thân không phải thao tác bị từ chối),
+    `packages/agent-browser/tests/test_web.py` (mở, xem, lái, gia hạn, kết thúc qua route; trang và
+    script được phục vụ; lời từ chối là JSON trang hiện được; máy không có trình duyệt),
+    `tests/test_browser_live.py` (trên Chromium thật: chữ chủ nhân gõ vào trang không lọt vào sự
+    kiện hay log; tool của agent chờ khi chủ nhân giữ; người xem nhận state, ảnh và end; gia hạn
+    tới mức tối đa rồi hết giờ; hồ sơ không có hay thao tác sai bị từ chối).
+- **`browser_handoff`**:
+  - pytest: `tests/test_browser_handoff.py` (trong cuộc trò chuyện chủ nhân được hỏi bằng thẻ
+    duyệt và duyệt nghĩa là xong; trong job không ai bị hỏi và lời gọi kết thúc với dòng `fix:`).
+- **gọi trình duyệt từ xa**:
+  - pytest: `packages/agent-browser/tests/test_remote.py` (lời gọi không cần ai chạy ngay; lời gọi
+    phải hỏi chờ người; harness cho mượn thêm tool theo tên), `tests/test_browser_remote.py` (agent
+    cho mượn đúng tool nó có, agent không có trình duyệt không cho gì; lời gọi chạy như run của
+    caller; lời gọi phải hỏi chờ thẻ duyệt và được đọc lại; tool không có hay agent không có là 404).
+  - vitest: `web/src/components/agent-editor/browser-card.test.tsx` (thẻ trình duyệt mở Live View
+    của agent ở thẻ mới, không có link khi trình duyệt tắt).
+
 ## Thanh duyệt, duyệt qua Telegram và Claude qua Anthropic API
 
 - **web: ký tự điều khiển trên thanh duyệt**:

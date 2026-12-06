@@ -21,6 +21,24 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   gives it the engine's words and turns its tools into the registry's. Behaviour is unchanged.
 - **`agent-browser mcp`**: the six read tools over MCP on stdio (extra `agent-browser[mcp]`).
   It asks no person, so a page is opened only on a host given with `--host`.
+- **Named browser profiles**: `browser_profiles` in `config.yaml` (or `MY_AGENT_BROWSER_PROFILES`
+  as JSON) keeps a login under a name, for its hosts, lent to the agents it lists. A page of one
+  of those hosts opens on that profile, the profile opens no other host, and one agent holds it
+  at a time; another waits with a "busy" answer. Profiles live under `<home>/browser/profiles/`,
+  which the shell cannot read.
+- **Live View**: the owner drives an agent's browser, or a named profile, from a tab of its own
+  (`/api/browser/profiles/{name}/live`, opened from the agent's browser card). The page is a CDP
+  screencast; clicks, keys and text go back over CDP and are neither logged nor emitted. A view
+  lasts `browser_live_minutes` (15 by default), can be extended by as much up to 60, and the
+  agent's tools wait while it is open.
+- **`browser_handoff(reason)`**: an agent asks the owner to take over a step it cannot do (a
+  captcha, a second factor). In a chat it raises an approval card: approve means done, deny
+  drops the step, expiry refuses. In a job it stops with a `fix:` line instead.
+- **Remote browser calls**: `POST /api/agents/{id}/browser/call` runs one of the six read tools
+  on the agent's browser as a `remote` run of the caller named by `x-crew-remote`, through the
+  same approval gate and never auto-approved; it answers `done` with the output, or
+  `awaiting_approval` with a call id read back at `GET …/browser/call/{call_id}`.
+  `GET …/browser/tools` lists what can be called.
 
 ### Changed
 

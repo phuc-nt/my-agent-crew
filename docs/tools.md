@@ -770,6 +770,43 @@ thế cho cả khách chưa đăng nhập.
 - Bước của run chỉ giữ 160 ký tự đầu của kết quả, nên ảnh nhỏ trên dòng thời gian cần dòng "Đã
   lưu ảnh chụp…" nằm trọn trong đó; đường dẫn quá dài thì dòng thời gian không có ảnh nhỏ.
 
+#### Hồ sơ đặt tên, Live View và gọi từ xa
+
+**Hồ sơ đặt tên** (`browser_profiles`, [agents.md](agents.md#agentyaml)) giữ một đăng nhập
+dưới một cái tên, cho các host của nó, và cho những agent nó liệt kê mượn. Agent không chọn hồ sơ:
+`browser_navigate` tới một host của hồ sơ thì trang mở trên hồ sơ ấy, và hồ sơ không mở được host
+nào ngoài danh sách của nó. Mỗi lúc chỉ một agent giữ một hồ sơ; agent khác nhận câu "đang bận".
+
+**Live View** cho chủ nhân tự thao tác trong trình duyệt của agent (hay một hồ sơ đặt tên) ở một
+thẻ riêng, mở từ thẻ trình duyệt trên trang của agent. Hình là screencast CDP (jpeg, rộng tối đa
+1280), cú bấm và phím đi ngược lại qua CDP; không chữ nào gõ vào được ghi log hay phát thành sự kiện.
+Một lần mở kéo dài `browser_live_minutes` (15 phút), gia hạn thêm chừng ấy, tối đa 60; trong lúc
+đó tool của agent trên trình duyệt ấy chờ. Route, đều sau lớp xác thực của server:
+
+| Route | Việc |
+|---|---|
+| `GET /api/browser/held` | các Live View đang mở (`held`) và các bước agent đang chờ người (`waiting`) |
+| `GET`/`POST /api/browser/profiles/{name}/live` | trang Live View / mở, trả `{until}` (ms) |
+| `GET …/live/frames` | SSE: `state`, `frame`, `end` (hết giờ, Xong, hay bị người xem khác thay) |
+| `POST …/live/input`, `…/live/extend`, `…/live/done` | gửi một thao tác / gia hạn / trả lại cho agent |
+
+`{name}` là id của agent, hay tên của một hồ sơ đặt tên.
+
+**`browser_handoff(reason)`** là tool agent dùng khi gặp bước nó không tự làm được (captcha, mã
+một lần). Trong cuộc trò chuyện, nó hiện thẻ duyệt kèm đường tới Live View: duyệt nghĩa là chủ nhân
+đã làm xong, từ chối là bỏ bước ấy, hết hạn là từ chối. Trong job không ai được hỏi: lời gọi kết
+thúc với một dòng `fix:` nói cần người làm gì.
+
+**Gọi từ xa** cho một dịch vụ khác (ví dụ Worker của bản cloud) dùng trình duyệt của agent:
+`GET /api/agents/{id}/browser/tools` liệt kê các tool agent cho mượn (`navigate`, `snapshot`, `text`, `tabs`,
+`act` nếu agent ở mức `act`, `screenshot`) dạng `[{name, description, input_schema}]`;
+`POST /api/agents/{id}/browser/call` với `{tool, arguments, session?}` chạy tool như một run
+`remote:<caller>`, `caller` lấy từ header `x-crew-remote`. Lời gọi qua đúng cổng duyệt của agent và
+không bao giờ được tự duyệt: trả 200 `{status: "done", output}`, hoặc 202
+`{status: "awaiting_approval", call_id, ask}` để đọc lại ở `GET …/browser/call/{call_id}` (`done`,
+`denied`, `expired`, hay vẫn `awaiting_approval`). Tool không có là 404, lời gọi trước của cùng
+caller và session còn đang chờ là 409.
+
 ### Shell
 
 `shell_run` chạy trong workspace của agent với môi trường tối thiểu (`PATH`, `HOME`,
