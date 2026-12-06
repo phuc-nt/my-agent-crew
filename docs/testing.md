@@ -7628,6 +7628,8 @@ gói không được trùng với tệp nào trong `tests/`.
     browser lần sau; lời gọi ghi chỉ dùng khi trang của site đã được thấy gọi nó, lần đầu hỏi kèm
     nguyên request, mang token CSRF lấy từ meta, hỏng thì không làm lại bằng các bước; từ trong danh
     sách hỏi ở path hay khoá body vẫn hỏi).
+  - pytest: `tests/test_browser_box.py` (browser khởi động lại nhận lại cookie phiên mà hộp giữ
+    còn nó thiếu, cookie nó đang có thì để nguyên; cookie site đặt khi browser tắt được trao đủ một lần).
   - pytest: `tests/test_browser_config.py` (`browser_map` chỉ bật khi `agent.yaml` của agent ghi
     `true`, giá trị khác bị từ chối).
 

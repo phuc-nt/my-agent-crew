@@ -3,8 +3,9 @@
 There is one writer at a time. While the profile's browser is up, Chromium holds the cookies
 and the box is filled from it after each run; with the browser down, a call made without it
 reads the box and writes back what the site set. The next browser run takes those back
-first. The box is kept beside the recipes' records, where the agent's file tools do not
-reach, and holds values: it is a sign-in like the profile itself."""
+first, and a browser that restarted gets back the session cookies it dropped. The box is
+kept beside the recipes' records, where the agent's file tools do not reach, and holds
+values: it is a sign-in like the profile itself."""
 
 from __future__ import annotations
 
@@ -113,10 +114,23 @@ async def kept_from(box: Box, session: Any, hosts: tuple[str, ...]) -> None:
     box.write([c for c in cookies if _of(c.get("domain", ""), hosts)], False)
 
 
+def _key(cookie: dict[str, Any]) -> tuple[str, str, str]:
+    return (cookie["name"], cookie.get("domain", "").lstrip("."), cookie.get("path") or "/")
+
+
 async def given_to(box: Box, session: Any) -> None:
-    """Hand the browser what was set while it was down."""
+    """Hand the browser what was set while it was down, and the sign-ins it lost.
+
+    Chromium drops session cookies (no expiry) when it stops, which it does after an idle
+    while; the box kept them from its last run, so a fresh browser gets back those it lacks."""
     found = box.read()
-    if found["dirty"] and found["cookies"]:
-        await session.context.add_cookies(found["cookies"])
+    cookies = found["cookies"]
     if found["dirty"]:
-        box.write(found["cookies"], False)
+        given = cookies
+    else:
+        have = {_key(c) for c in await session.context.cookies()}
+        given = [c for c in cookies if c.get("expires", -1) in (-1, None) and _key(c) not in have]
+    if given:
+        await session.context.add_cookies(given)
+    if found["dirty"]:
+        box.write(cookies, False)

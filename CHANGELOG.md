@@ -11,6 +11,13 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Fixed
+
+- **Session sign-ins survive an idle stop**: Chromium drops session cookies (no expiry) when
+  the browser stops after its idle time. The session box kept them, and now gives a fresh
+  browser back those it lacks, so a recipe's call from the page and a sign-in that lives in a
+  session cookie keep working after the stop.
+
 ## [0.44.1] - 2026-12-06
 
 ### Fixed
