@@ -30,6 +30,8 @@ from my_agent_crew.agent.step_limit import out_of_nested_calls, out_of_steps
 from my_agent_crew.agent.tool_calls import close_interrupted, refuse_unanswered, settle_tool_calls
 from my_agent_crew.agent.turn_context import (
     CHAT,
+    REMOTE,
+    normalize_source,
     set_turn_conversation,
     set_turn_source,
 )
@@ -117,6 +119,10 @@ async def run_turn(
             yield event
             if isinstance(event, ApprovalRequiredEvent):
                 return
+        if normalize_source(source) == REMOTE:  # a call from outside: its result is the answer
+            conv = deps.store.get(conv_id)
+            yield DoneEvent(spent_usd=conv.spent_usd, unknown_cost_calls=conv.unknown_cost_calls)
+            return
         if nested.spent:
             async for event in out_of_nested_calls(deps, conv_id, nested.limit):
                 yield event

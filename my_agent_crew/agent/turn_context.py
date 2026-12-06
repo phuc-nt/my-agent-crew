@@ -20,6 +20,9 @@ if TYPE_CHECKING:  # the store imports nothing from the agent package
 CHAT, TELEGRAM, JOB, WEB = "chat", "telegram", "job", "web"
 # A message posted to the inbound API by a platform that relays a person's chat.
 API = "api"
+# One call on an agent's browser from outside (`server/browser_remote.py`): the rest of the
+# source names the caller. Nobody is asked to read an answer, so no model is called.
+REMOTE = "remote"
 # A turn another agent asked for; the rest of the source names the parent conversation.
 DELEGATE = "delegate"
 PRESENT_SOURCES = (CHAT, TELEGRAM, API)
@@ -121,9 +124,9 @@ def job_context(call_id: str) -> Iterator[None]:
 
 
 def normalize_source(source: str) -> str:
-    """Run sources name what they came from (`job:coach/brief`, `delegate:<conv>`); the
-    rest of the code only cares which kind it was."""
-    for prefix in (JOB, DELEGATE):
+    """Run sources name what they came from (`job:coach/brief`, `delegate:<conv>`,
+    `remote:<caller>`); the rest of the code only cares which kind it was."""
+    for prefix in (JOB, DELEGATE, REMOTE):
         if source.startswith(f"{prefix}:"):
             return prefix
     return source

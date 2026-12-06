@@ -14,16 +14,19 @@ import asyncio
 import logging
 import shutil
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from agent_browser.install import NO_BROWSER, NO_PACKAGE, Installed, installed
+from agent_browser.live import LiveViews
 from agent_browser.login import LoginWindows
 from agent_browser.pool import BrowserPool
+from agent_browser.profiles import Profiles
 
-from my_agent_crew.browser.tools import build_browser_tools
+from my_agent_crew.browser.tools import build_browser_tools, handoff_for
 from my_agent_crew.config_browser import CHANNELS, BrowserSettings, browser_root, profile_dir
+from my_agent_crew.config_browser_profiles import crew_browser
 from my_agent_crew.egress import COUNTER
 from my_agent_crew.tools.private_paths import keep_private
 from my_agent_crew.tools.registry import Tool
@@ -41,6 +44,14 @@ INSTALL = {NO_PACKAGE: "uv sync", NO_BROWSER: "uv run playwright install chromiu
 MISSING = {NO_PACKAGE: "the playwright package", NO_BROWSER: "the browser itself"}
 
 
+class LoggedEvents:
+    """What the browser tells of a Live View (whose profile, opened, ended and why) goes to
+    the server's log; it never holds what a person typed."""
+
+    def emit(self, kind: str, **fields: Any) -> None:
+        logger.info("browser %s %s", kind, " ".join(f"{k}={v}" for k, v in fields.items()))
+
+
 @dataclass
 class Browsers:
     root: Path
@@ -52,6 +63,9 @@ class Browsers:
     pool: BrowserPool | None = None
     # The windows people sign in through, on the profiles the pool's browsers run on.
     windows: LoginWindows | None = None
+    # The crew's named profiles, and the Live Views a person drives a profile from.
+    profiles: Profiles = field(default_factory=Profiles)
+    live: LiveViews | None = None
 
     @property
     def install_command(self) -> str:
@@ -86,6 +100,8 @@ class Browsers:
         none is started from here on by a turn that is still on its way out."""
         if self.pool is not None:
             self.pool.shut = True
+        if self.live is not None:
+            await self.live.close_all()
         if self.windows is not None:
             await self.windows.close_all()
         if self.pool is not None:
@@ -121,11 +137,13 @@ def build_browsers(settings: Settings, env: Mapping[str, str]) -> Browsers:
     browser it names is here. Nothing is started: an agent's first call does that."""
     root, own = browser_root(settings.home), settings.browser
     keep_private(root)
-    browsers = Browsers(root, own, installed(own.channel, env))
+    profiles, minutes = crew_browser(settings.home, env)
+    browsers = Browsers(root, own, installed(own.channel, env), profiles=profiles)
     if own.enabled and browsers.found.ok:
         # Every host a browser opens is a call out like any other, counted with the rest.
-        browsers.pool = BrowserPool(root, own, egress=COUNTER)
+        browsers.pool = BrowserPool(root, own, egress=COUNTER, profiles=profiles)
         browsers.windows = LoginWindows(browsers.pool)
+        browsers.live = LiveViews(browsers.pool, minutes=minutes, events=LoggedEvents())
     elif own.enabled:
         command = browsers.install_command
         logger.warning(
@@ -148,6 +166,7 @@ def browser_tools_of(
         limit,
         vision=vision,
         write_paths=profile.settings.write_paths,
+        handoff=handoff_for(profile.settings.web_url),
     )
 
 
