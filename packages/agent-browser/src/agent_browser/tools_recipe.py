@@ -11,6 +11,7 @@ from __future__ import annotations
 import contextlib
 import secrets
 import shutil
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -18,6 +19,7 @@ from agent_browser import kit as k
 from agent_browser.api_asks import api_reasons
 from agent_browser.fence import answer, failure, room
 from agent_browser.kit import Kit, one_line, text_of
+from agent_browser.pace import paced, too_soon, visited
 from agent_browser.policy import host_allowed
 from agent_browser.ports import Events, NoEvents
 from agent_browser.recipe import Recipe
@@ -144,6 +146,13 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
             said = r.RECIPE_BROKEN.format(name=recipe.name, error=record.get("error", ""))
             raise ToolError(said + as_written(book, scope, recipe))
         allowed = {word.casefold() for _step, _name, word in asks_of(kit, recipe, values)}
+        intervals, now = paced(kit.settings.paces, recipe.hosts), time.time()
+        soon = too_soon(book.state, intervals, now)
+        if soon is not None:
+            host, minutes, left = soon
+            said = r.RECIPE_PACED.format(name=recipe.name, host=host, minutes=minutes, left=left)
+            raise ToolError(said)
+        visited(book.state, intervals, now)
         try:
             ran = await run_kept(kit, book, recipe, scope, values, allowed)
         except Broke as broke:

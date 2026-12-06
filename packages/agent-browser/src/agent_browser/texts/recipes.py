@@ -40,6 +40,10 @@ RECIPE_UNKNOWN = "There is no recipe {name}."
 RECIPE_NO_OLDER = "Recipe {name} has no older version kept."
 RECIPE_NO_PROPOSAL = "Recipe {name} has no proposed fix with that version."
 RECIPE_BUSY = "A recipe of this agent is running now. Try again when it is done."
+RECIPE_PACED = (
+    "Recipe {name} waits: {host} gets a run at most once in {minutes} minutes "
+    "(browser_min_interval). Run it again in {left} minutes."
+)
 STEP_BAD = "Step {step} is one of {kinds}, with `intent` and `expect` beside it if needed."
 STEP_ACT_BAD = "An act step's `kind` is one of {kinds}."
 STEP_ACT_TARGET = "An act step names its element by `target` (role and name)."

@@ -378,6 +378,7 @@ log một cảnh báo lúc khởi động nói các tool ấy đi theo khoá `br
 | `browser_idle_minutes` | `MY_AGENT_BROWSER_IDLE_MINUTES` | `10` | trình duyệt không được gọi trong chừng ấy phút thì bị tắt; lời gọi kế tiếp khởi động lại, đăng nhập còn nguyên |
 | `browser_max_tabs` | `MY_AGENT_BROWSER_MAX_TABS` | `5` | số tab tối đa của một agent, tính chung mọi hội thoại của nó |
 | `browser_ask_patterns` | `MY_AGENT_BROWSER_ASK_PATTERNS` (ngăn bằng `;`) | các từ dừng bên dưới | những từ làm một thao tác dừng lại hỏi người; danh sách rỗng tắt rào này một cách có chủ đích |
+| `browser_min_interval` | `MY_AGENT_BROWSER_MIN_INTERVAL` (cùng mapping, viết JSON) | không có | host (cùng dạng `browser_hosts`) → số phút: một recipe chạy trên host đó tối đa một lần trong chừng ấy phút, tính từ lúc bắt đầu chạy kể cả lần hỏng; lần gọi sớm hơn bị từ chối trước khi browser đi, câu trả lời nói còn bao nhiêu phút. Lớp đầu của chống bot: cư xử như một người |
 
 **Tab thuộc về hội thoại.** Tab do hội thoại nào mở thì chỉ hội thoại ấy thấy và thao tác được;
 các lượt chạy theo lịch của một agent dùng chung một chủ. Tab mang một nhãn (chữ thường không

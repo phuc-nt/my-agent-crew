@@ -50,6 +50,8 @@ class BrowserSettings:
     hosts: tuple[str, ...] = ()
     # Whether recipe runs note the calls the pages make (their shape, never their values).
     map: bool = False
+    # Hosts a recipe runs on at most once in so many minutes: (host pattern, minutes).
+    paces: tuple[tuple[str, int], ...] = ()
 
     @property
     def reads(self) -> bool:

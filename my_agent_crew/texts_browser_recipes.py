@@ -38,6 +38,10 @@ RECIPE_UNKNOWN = "Không có recipe {name}."
 RECIPE_NO_OLDER = "Recipe {name} không còn giữ phiên bản cũ hơn."
 RECIPE_NO_PROPOSAL = "Recipe {name} không có bản sửa đề xuất với phiên bản đó."
 RECIPE_BUSY = "Một recipe của agent này đang chạy. Thử lại khi nó xong."
+RECIPE_PACED = (
+    "Recipe {name} phải chờ: {host} chỉ được chạy tối đa một lần mỗi {minutes} phút "
+    "(browser_min_interval). Chạy lại sau {left} phút."
+)
 STEP_BAD = "Bước {step} là một trong {kinds}, có thể kèm `intent` và `expect`."
 STEP_ACT_BAD = "`kind` của bước act là một trong {kinds}."
 STEP_ACT_TARGET = "Bước act gọi phần tử bằng `target` (role và name)."

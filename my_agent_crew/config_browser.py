@@ -6,6 +6,7 @@ read pages or also act on them (`agents/profile_browser.py`); nothing here turns
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -51,7 +52,29 @@ def browser_settings(env: Mapping[str, str], file_values: Mapping[str, object]) 
         ask_patterns=_ask_patterns(
             env.get("MY_AGENT_BROWSER_ASK_PATTERNS"), file_values.get("browser_ask_patterns")
         ),
+        paces=_paces(
+            env.get("MY_AGENT_BROWSER_MIN_INTERVAL"), file_values.get("browser_min_interval")
+        ),
     )
+
+
+def _paces(from_env: str | None, from_file: object) -> tuple[tuple[str, int], ...]:
+    """`browser_min_interval`: host pattern to minutes between two recipe runs on it; the env
+    value is the same mapping as JSON and replaces the file's."""
+    raw: object = from_file or {}
+    if from_env:
+        try:
+            raw = json.loads(from_env)
+        except ValueError as exc:
+            raise ValueError("MY_AGENT_BROWSER_MIN_INTERVAL is not JSON") from exc
+    if not isinstance(raw, Mapping):
+        raise ValueError("browser_min_interval maps a host to minutes")
+    paces = []
+    for host, minutes in raw.items():
+        if not isinstance(minutes, int) or isinstance(minutes, bool) or minutes < 1:
+            raise ValueError(f"browser_min_interval: {host} needs whole minutes >= 1")
+        paces.append((str(host).strip().lower(), minutes))
+    return tuple(sorted(paces))
 
 
 def _ask_patterns(from_env: str | None, from_file: object) -> tuple[str, ...]:
