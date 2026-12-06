@@ -22,6 +22,7 @@ from agent_browser.install import NO_BROWSER, NO_PACKAGE, Installed, installed
 from agent_browser.login import LoginWindows
 from agent_browser.pool import BrowserPool
 
+from my_agent_crew.browser.recipes import book_for, events_of
 from my_agent_crew.browser.tools import build_browser_tools
 from my_agent_crew.config_browser import CHANNELS, BrowserSettings, browser_root, profile_dir
 from my_agent_crew.egress import COUNTER
@@ -148,6 +149,8 @@ def browser_tools_of(
         limit,
         vision=vision,
         write_paths=profile.settings.write_paths,
+        recipes=None if pool is None else book_for(pool.root, profile.id),
+        events=events_of(pool),
     )
 
 

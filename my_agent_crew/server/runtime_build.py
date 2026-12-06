@@ -12,6 +12,7 @@ from my_agent_crew import texts
 from my_agent_crew.activity import ActivityHub
 from my_agent_crew.agent.loop import AgentDeps
 from my_agent_crew.agents import AgentProfile, load_profiles
+from my_agent_crew.browser.recipes import hear
 from my_agent_crew.channels import build_channel
 from my_agent_crew.config import Settings, ensure_home
 from my_agent_crew.egress import counted_client
@@ -64,6 +65,7 @@ def build_runtime(
     for deps in agents.values():
         deps.peers = peers  # the roster a delegating agent is shown
     hub = ActivityHub(store)
+    hear(browsers.pool, hub)  # a recipe that broke is a notice in the inbox
     channel = build_channel(agents, hub, client, environ)
     tokens = TokenStore(settings.home, environ)
     runtime = Runtime(
