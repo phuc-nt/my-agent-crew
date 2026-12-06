@@ -7571,7 +7571,7 @@ gói không được trùng với tệp nào trong `tests/`.
   - pytest: `packages/agent-browser/tests/test_live_input.py` (cú chạm thành nhấn rồi thả đúng chỗ
     trên ảnh; di chuột, cuộn, phím, chữ; thân không phải thao tác bị từ chối),
     `packages/agent-browser/tests/test_web.py` (mở, xem, lái, gia hạn, kết thúc qua route; trang và
-    script được phục vụ; lời từ chối là JSON trang hiện được; máy không có trình duyệt),
+    script được phục vụ, trước khi mở chỉ hiện ô mật khẩu, các nút và màn hình còn ẩn; lời từ chối là JSON trang hiện được; máy không có trình duyệt),
     `tests/test_browser_live.py` (trên Chromium thật: chữ chủ nhân gõ vào trang không lọt vào sự
     kiện hay log; tool của agent chờ khi chủ nhân giữ; người xem nhận state, ảnh và end; gia hạn
     tới mức tối đa rồi hết giờ; hồ sơ không có hay thao tác sai bị từ chối).

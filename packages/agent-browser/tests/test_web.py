@@ -103,6 +103,10 @@ def test_the_page_and_its_script_are_served(made):
     page = client.get(PROFILE)
     assert page.status_code == 200 and "<canvas" in page.text
     assert 'src="/api/browser/live.js"' in page.text
+    # Until the view is open (a password may come first) only the way in is shown.
+    assert '<span id="controls" hidden>' in page.text and 'id="screen"' in page.text
+    assert page.text.index('id="gate"') < page.text.index('id="controls"')
+    assert 'id="refused" hidden' in page.text and 'height="720" hidden' in page.text
     script = client.get("/api/browser/live.js")
     assert script.headers["content-type"].startswith("text/javascript")
     assert "EventSource" in script.text

@@ -17,6 +17,9 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   the browser stops after its idle time. The session box kept them, and now gives a fresh
   browser back those it lacks, so a recipe's call from the page and a sign-in that lives in a
   session cookie keep working after the stop.
+- **Live View shows its controls once open**: until the password is accepted the page shows
+  only the password box and Open (Enter opens too); the text box, Send, 15 more minutes,
+  Done and the screen appear when the view is open, and a refused open says so.
 
 ## [0.44.1] - 2026-12-06
 

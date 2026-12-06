@@ -1,5 +1,6 @@
 """The page a person drives a Live View from: a picture of the browser that takes the
-pointer, the wheel and the keys, a box for text, and Done and Extend. Its script is served
+pointer, the wheel and the keys, a box for text, and Done and Extend, shown once the view is
+open (a password may come first). Its script is served
 apart (`live.js`), so a page that allows no inline script still runs it. The page finds its
 routes from its own address, wherever a harness mounts them."""
 
@@ -21,13 +22,15 @@ canvas{{display:block;max-width:100%;margin:0 auto;background:#222;outline:none;
 #ended{{display:none;padding:24px;text-align:center}}
 </style></head>
 <body data-ended="{ended}">
-<header><b>{title}</b><span>{until} <span id="until"></span></span>
+<header><b>{title}</b>
 <span id="gate"><input id="password" type="password" autocomplete="current-password"
- placeholder="{password}" aria-label="{password}"><button id="open">{open}</button></span>
+ placeholder="{password}" aria-label="{password}"><button id="open">{open}</button>
+<span id="refused" hidden>{refused}</span></span>
+<span id="controls" hidden><span>{until} <span id="until"></span></span>
 <input id="text" autocomplete="off" placeholder="{text}" aria-label="{text}">
 <button id="send">{send}</button><button id="extend">{extend}</button>
-<button id="done">{done}</button></header>
-<canvas id="screen" tabindex="0" width="1280" height="720"></canvas>
+<button id="done">{done}</button></span></header>
+<canvas id="screen" tabindex="0" width="1280" height="720" hidden></canvas>
 <p id="ended">{ended}</p>
 <script src="{script}"></script>
 </body></html>
@@ -47,6 +50,7 @@ def page(profile: str, script: str) -> str:
         until=escape(v.PAGE_UNTIL),
         password=escape(v.PAGE_PASSWORD),
         open=escape(v.PAGE_OPEN),
+        refused=escape(v.PAGE_REFUSED),
         text=escape(v.PAGE_TEXT),
         send=escape(v.PAGE_SEND),
         extend=escape(v.PAGE_EXTEND),

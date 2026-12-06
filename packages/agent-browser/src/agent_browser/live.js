@@ -17,7 +17,9 @@
     $('ended').style.display = 'block';
   };
   const watch = () => {
-    $('gate').style.display = 'none';
+    $('gate').hidden = true;
+    $('controls').hidden = false;
+    screen.hidden = false;
     stream = new EventSource(base + '/frames', { withCredentials: true });
     stream.addEventListener('frame', (e) => {
       const f = JSON.parse(e.data), img = new Image();
@@ -36,6 +38,7 @@
     const url = new URLSearchParams(location.search).get('url');
     const r = await post('', url ? { url } : {}, headers);
     $('password').value = '';
+    $('refused').hidden = r.ok;
     if (r.ok) { until((await r.json()).until); watch(); }
   };
   const at = (e) => {
@@ -60,6 +63,7 @@
   $('send').addEventListener('click', () => { const t = $('text').value; if (t) send({ kind: 'text', text: t }); $('text').value = ''; });
   $('text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('send').click(); });
   $('open').addEventListener('click', open);
+  $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
   $('done').addEventListener('click', async () => { await post('/done'); end(); });
   $('extend').addEventListener('click', async () => { const r = await post('/extend'); if (r.ok) until((await r.json()).until); });
   fetch(api + '/held', { credentials: 'same-origin' }).then((r) => r.json()).then((d) => {
