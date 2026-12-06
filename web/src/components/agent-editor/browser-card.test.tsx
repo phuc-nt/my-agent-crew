@@ -184,6 +184,23 @@ describe("the live view link", () => {
     expect(await screen.findByTestId("browser-card")).toBeInTheDocument();
     expect(screen.queryByTestId("browser-live")).not.toBeInTheDocument();
   });
+
+  it("offers one more for each named profile lent to the agent, and none when it has none", async () => {
+    crew("act").lent = { coach: ["goodreads", "bank"] };
+    show();
+
+    const shelf = await screen.findByTestId("browser-live-goodreads");
+    expect(shelf).toHaveAttribute("href", "/api/browser/profiles/goodreads/live");
+    expect(shelf).toHaveAttribute("target", "_blank");
+    expect(shelf).toHaveTextContent(t.liveOf("goodreads"));
+    expect(screen.getByTestId("browser-live-bank")).toHaveAttribute("href", "/api/browser/profiles/bank/live");
+
+    backend.browser.lent = {};
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await waitFor(() => expect(screen.queryByTestId("browser-profiles")).not.toBeInTheDocument());
+  });
 });
 
 describe("where an agent's browser stands", () => {

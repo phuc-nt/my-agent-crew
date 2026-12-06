@@ -66,4 +66,7 @@ export interface AgentBrowser {
   /** How many more hosts hold a sign-in than `logins` names: an agent with no hosts of its
    * own is told of the first few by name. Absent from a server older than the key. */
   logins_more?: number;
+  /** The named profiles lent to the agent (`browser_profiles`), each with a Live View of its
+   * own. Absent from a server older than the key. */
+  profiles?: string[];
 }

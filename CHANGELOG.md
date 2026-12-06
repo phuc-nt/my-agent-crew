@@ -11,6 +11,12 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Added
+
+- An agent's browser card has a Live View link for each named profile lent to it
+  (`browser_profiles`), so a person signs in to that profile from the web as to the agent's own;
+  `GET /api/agents/{id}/browser` names those profiles (`profiles`).
+
 ## [0.47.0] - 2026-12-06
 
 ### Added

@@ -99,6 +99,8 @@ async def read_browser(agent_id: str, rt: Rt) -> dict[str, Any]:
         "idle_seconds": _idle(now, session.used) if session else None,
         "tabs": [_told(tab, title, now) for tab, title in zip(tabs, titles, strict=True)],
         **await _logins(rt, agent_id, session),
+        # The named profiles lent to the agent, each a login a person signs in to in a Live View.
+        "profiles": [p.name for p in browsers.profiles.granted(agent_id)],
     }
 
 

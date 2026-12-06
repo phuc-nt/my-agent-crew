@@ -16,6 +16,7 @@ from my_agent_crew.config_browser_profiles import (
     live_minutes,
     parse_profiles,
 )
+from my_agent_crew.server.routes_browser import read_browser
 from my_agent_crew.tools.private_paths import is_private
 from tests.browser_crew import built, crew_home
 
@@ -76,3 +77,10 @@ def test_the_server_holds_the_profiles_and_their_logins_are_closed_to_the_shell(
     kept = profile_dir(pool.root, "@bank")
     assert kept == Path(env["MY_AGENT_HOME"]) / "browser" / "profiles" / "bank"
     assert is_private(kept / "Cookies")
+
+
+async def test_an_agent_s_browser_names_the_profiles_lent_to_it_for_their_live_views(tmp_path):
+    rt = built(crew_home(tmp_path, BANK, coach="browser: read\n", scout="browser: read\n"))
+
+    assert (await read_browser("coach", rt))["profiles"] == ["bank"]
+    assert (await read_browser("scout", rt))["profiles"] == []

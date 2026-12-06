@@ -70,6 +70,8 @@ export class FakeBrowser {
   refuse: Partial<Record<keyof typeof ROUTES, Refusal>> = {};
   /** What each profile holds. */
   logins = new FakeBrowserLogins();
+  /** The named profiles lent to each agent, as `browser_profiles` lends them. */
+  lent: Record<string, string[]> = {};
   /** The browsers that are up, by agent. */
   private sessions = new Map<string, Session>();
 
@@ -174,6 +176,7 @@ export class FakeBrowser {
       idle_seconds: session ? session.idleSeconds : null,
       tabs,
       ...this.logins.told(this.member(agent)),
+      ...(this.lent[agent.id] ? { profiles: this.lent[agent.id] } : {}),
     };
   }
 }
