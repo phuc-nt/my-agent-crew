@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-06
+
 ### Added
 
 - `browser_min_interval` (`MY_AGENT_BROWSER_MIN_INTERVAL` as JSON): a host it names gets a
