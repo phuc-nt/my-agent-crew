@@ -91,8 +91,14 @@ function TabRow({ tab, control, onOpenConversation }: TabProps) {
  * older than the route. A state that never arrived is said only for an agent whose file
  * asks for a browser, where the card was to be expected.
  */
+/** Where the owner takes over the agent's browser; the server answers it under its own auth. */
+export function liveViewPath(agentId: string): string {
+  return `/api/browser/profiles/${encodeURIComponent(agentId)}/live`;
+}
+
 export function BrowserCard({ agentId, savedMode, savedHosts, onOpenConversation }: Props) {
   const stopNote = useId();
+  const liveNote = useId();
   const control = useAgentBrowser(agentId, savedMode);
   const { browser, note, pending } = control;
   const t = vi.browser.card;
@@ -130,6 +136,23 @@ export function BrowserCard({ agentId, savedMode, savedHosts, onOpenConversation
           </button>
           <span className="muted field-hint" id={stopNote}>
             {t.stopNote}
+          </span>
+        </div>
+      )}
+      {browser && browser.mode !== "off" && (
+        <div className="credential-actions">
+          <a
+            className="browser-live"
+            href={liveViewPath(agentId)}
+            target="_blank"
+            rel="noopener"
+            aria-describedby={liveNote}
+            data-testid="browser-live"
+          >
+            {t.live}
+          </a>
+          <span className="muted field-hint" id={liveNote}>
+            {t.liveNote}
           </span>
         </div>
       )}

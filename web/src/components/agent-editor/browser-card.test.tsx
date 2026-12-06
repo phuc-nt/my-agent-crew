@@ -166,6 +166,26 @@ describe("whether an agent's page has a browser card", () => {
   });
 });
 
+describe("the live view link", () => {
+  it("opens the agent's live view in a new tab when the agent has a browser", async () => {
+    crew("act");
+    show();
+
+    const link = await screen.findByTestId("browser-live");
+    expect(link).toHaveAttribute("href", "/api/browser/profiles/coach/live");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveTextContent(t.live);
+  });
+
+  it("is not offered while the agent's browser is off", async () => {
+    crew("off").start("coach", [main]);
+    show();
+
+    expect(await screen.findByTestId("browser-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("browser-live")).not.toBeInTheDocument();
+  });
+});
+
 describe("where an agent's browser stands", () => {
   it("says the machine has the browser switched off", async () => {
     crew("act", { enabled: false });

@@ -70,6 +70,8 @@ export const viBrowser = {
       stop: "Dừng trình duyệt",
       stopping: "Đang dừng…",
       stopNote: "Đăng nhập vẫn được giữ; lần gọi kế tiếp của agent sẽ mở lại trình duyệt.",
+      live: "Mở Live View",
+      liveNote: "Tự thao tác trong trình duyệt của agent ở một thẻ mới; agent đợi đến khi bạn bấm Xong.",
       // The state could not be read again: what is on screen may be a few seconds old.
       readFailed: (message: string) => `Không đọc được trạng thái trình duyệt: ${message}`,
     },

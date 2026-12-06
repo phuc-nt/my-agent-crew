@@ -49,7 +49,8 @@
   /* A download link is a control, whatever element it is. */
   .run-export a,
   .canvas-download,
-  .canvas-source a {
+  .canvas-source a,
+  a.browser-live {
     min-height: var(--touch-target);
   }
 }

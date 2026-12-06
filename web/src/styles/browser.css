@@ -158,3 +158,9 @@
 .browser-signed-in > button.chip {
   margin-bottom: var(--space-2);
 }
+
+/* The live view opens in a tab of its own; the link is a control, centred like one. */
+a.browser-live {
+  display: inline-flex;
+  align-items: center;
+}
