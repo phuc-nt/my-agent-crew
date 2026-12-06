@@ -9,6 +9,26 @@ All notable changes to my-agent-crew. The format follows [Keep a Changelog](http
 versioning follows [SemVer](https://semver.org/). One version number for both backend and web: within a
 single release, `pyproject.toml` and `web/package.json` always carry the same number.
 
+## [Unreleased]
+
+### Added
+
+- **The browser is a package of its own**: `agent-browser` (module `agent_browser`), a uv
+  workspace member under `packages/agent-browser/`, holds the whole browser (pool, proxy,
+  outline, tools) and imports nothing of the engine. What it needs from a harness comes
+  through small ports (owner, egress, vision, workspace paths, places, events), an approval
+  gate and replaceable words; the engine's `my_agent_crew/browser/` is now a thin adapter that
+  gives it the engine's words and turns its tools into the registry's. Behaviour is unchanged.
+- **`agent-browser mcp`**: the six read tools over MCP on stdio (extra `agent-browser[mcp]`).
+  It asks no person, so a page is opened only on a host given with `--host`.
+
+### Changed
+
+- A pytest test that runs past `hang_seconds` (180 s by default) prints its id and every
+  thread's stack and ends the run, instead of holding it up with nothing said.
+- Building the engine image needs the workspace: `uv build --all-packages --wheel` builds both
+  wheels, and `uv export --no-emit-workspace` leaves the two out of the requirements.
+
 ## [0.43.0] — 2026-11-16
 
 ### Added

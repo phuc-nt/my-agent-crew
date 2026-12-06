@@ -2,6 +2,7 @@
 name = "agent-browser"
 version = "0.1.0"
 description = "A guarded browser for language-model agents: read and act on pages through a filtering proxy, with words that ask a person first."
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "playwright>=1.63,<1.64",

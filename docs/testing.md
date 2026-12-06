@@ -125,6 +125,11 @@ Vài test bảo vệ repo chứ không phải một tính năng:
 [code-standards.md](code-standards.md#4-cổng-phải-chạy-trước-khi-commit). Danh sách cổng
 là `.github/workflows/ci.yml`.
 
+Mỗi test pytest có hạn `hang_seconds` (180 giây, đổi bằng `-o hang_seconds=N`; `conftest.py` ở
+gốc): quá hạn thì id của test và stack mọi thread được in ra terminal rồi cả lần chạy dừng, nên
+một test chờ mãi (một sự kiện không ai đặt, như khi tiến trình con của script chết lúc khởi động)
+tự nêu tên mình thay vì treo cả lần chạy. `tests/test_hang_guard.py` giữ điều đó.
+
 Dev server của Playwright nghe ở cổng 4173. Khi hai checkout cùng chạy e2e,
 `E2E_PORT=<cổng> npm run e2e` dời nó sang cổng khác: trên cùng một cổng, lần chạy sau dùng lại
 server của lần trước và lặng lẽ test mã nguồn của checkout kia. Vitest (qua `TZ`) và Playwright
@@ -7039,6 +7044,25 @@ phục vụ
 (`tests/browser_servers.py`); cổng của máy chủ giả được miễn rào mạng theo từng cổng, chỉ trong test.
 Không test nào ra mạng. `tests/browser_tools.py` dựng bộ tool cho một agent, `tests/browser_crew.py`
 dựng một đội có agent giữ trình duyệt.
+
+Lõi trình duyệt là gói `agent-browser` trong workspace uv (`packages/agent-browser/`, module
+`agent_browser`), không import gì của engine; engine chỉ giữ lớp nối `my_agent_crew/browser/` (lời
+tiếng Việt, đổi tool sang tool của registry, chủ tab là cuộc trò chuyện, đường dẫn qua
+`resolve_inside`, ảnh qua chuỗi vision, đếm host qua `egress.COUNTER`). `uv run pytest -q` ở gốc
+chạy cả `tests/` lẫn `packages/agent-browser/tests/` (khai trong `testpaths`); tên tệp test của
+gói không được trùng với tệp nào trong `tests/`.
+
+- **ranh giới của gói**:
+  - pytest: `packages/agent-browser/tests/test_boundary.py` (không module nào của gói import
+    `my_agent_crew`, và import hết các module của gói trong một tiến trình mới không kéo engine
+    vào), `packages/agent-browser/tests/test_ports.py` (bộ lời thiếu một chữ bị từ chối cả bộ, lời
+    được đọc lúc nói; `DenyGate` chạy call không cần hỏi và từ chối call phải hỏi; đường dẫn bị giữ
+    trong workspace; nơi chốn mặc định dưới một thư mục; sự kiện là một dòng JSON),
+    `packages/agent-browser/tests/test_mcp_server.py` (client MCP trong cùng tiến trình thấy đúng sáu
+    tool đọc, không tool thao tác nào; mở trang ở host không được cho bị từ chối mà không khởi động
+    trình duyệt; tool lạ báo lỗi), `tests/test_browser_words.py` (mỗi nhóm lời của gói lấy trọn từ
+    module lời của engine, cùng placeholder với bản tiếng Anh), `tests/test_file_size_budget.py`
+    (ngân sách 200 dòng phủ cả `packages/*/src`).
 
 - **bật ở máy và ở từng agent**:
   - pytest: `tests/test_browser_config.py` (máy không có trình duyệt cho tới khi tệp nói vậy; tệp đặt
