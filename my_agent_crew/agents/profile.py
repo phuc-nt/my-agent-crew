@@ -45,6 +45,7 @@ PROFILE_KEYS = {
     "write_paths",
     "browser",
     "browser_hosts",
+    "browser_map",
     "schedules",
     "telegram",
     "memory_consolidate",

@@ -23,7 +23,17 @@ HOST_PATTERN = re.compile(r"^(\*\.)?([a-z0-9-]+\.)*[a-z0-9-]+$")
 
 
 def browser_of(raw: dict[str, Any], agent_id: str, base: BrowserSettings) -> BrowserSettings:
-    return replace(base, mode=_mode(raw, agent_id), hosts=_hosts(raw, agent_id))
+    return replace(
+        base, mode=_mode(raw, agent_id), hosts=_hosts(raw, agent_id), map=_map(raw, agent_id)
+    )
+
+
+def _map(raw: dict[str, Any], agent_id: str) -> bool:
+    """Whether the agent's recipe runs note the calls a site's pages make, by shape only."""
+    value = raw.get("browser_map", False)
+    if not isinstance(value, bool):
+        raise ValueError(f"agent {agent_id}: browser_map must be true or false")
+    return value
 
 
 def _mode(raw: dict[str, Any], agent_id: str) -> str:
