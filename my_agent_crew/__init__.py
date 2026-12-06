@@ -1,6 +1,6 @@
 """my-agent-crew: one general-purpose agent, tools, skills, and a web UI."""
 
-__version__ = "0.48.0"
+__version__ = "0.48.1"
 
 # The browser package speaks English until told otherwise; every part of the engine that
 # uses it (the browser tools, the web fence, the outbound check) speaks the engine's words.
