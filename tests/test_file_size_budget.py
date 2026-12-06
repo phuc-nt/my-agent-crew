@@ -1,10 +1,15 @@
-"""Every source file stays small enough to read in one sitting: package, scripts and web."""
+"""Every source file stays small enough to read in one sitting: package, scripts, the
+workspace packages and web."""
 
 from pathlib import Path
 
 LIMIT = 200
 REPO = Path(__file__).resolve().parents[1]
-ROOTS = (REPO / "my_agent_crew", REPO / "scripts")
+ROOTS = (
+    REPO / "my_agent_crew",
+    REPO / "scripts",
+    *sorted(p / "src" for p in (REPO / "packages").iterdir() if (p / "src").is_dir()),
+)
 WEB = REPO / "web" / "src"
 WEB_KINDS = (".ts", ".tsx", ".css")
 
