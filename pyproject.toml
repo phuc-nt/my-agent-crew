@@ -20,6 +20,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    # The browser's MCP server is tested here; the engine never runs it.
+    "agent-browser[mcp]",
     "pytest>=8.3",
     "pytest-asyncio>=0.25",
     "ruff>=0.9",

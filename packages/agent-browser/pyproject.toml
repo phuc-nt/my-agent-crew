@@ -7,6 +7,13 @@ dependencies = [
     "playwright>=1.63,<1.64",
 ]
 
+[project.optional-dependencies]
+# The stdio MCP server (`agent-browser mcp`); the library itself needs none of it.
+mcp = ["mcp>=2.3"]
+
+[project.scripts]
+agent-browser = "agent_browser.cli:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
