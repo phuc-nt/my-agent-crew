@@ -21,6 +21,7 @@ from agent_browser.profiles import Profiles, confine
 from agent_browser.proxy import FilteringProxy
 from agent_browser.resolve import Resolver, resolve_host
 from agent_browser.session import Held, Session
+from agent_browser.session_cookies import given_back
 from agent_browser.settings import BrowserSettings, profile_dir
 from agent_browser.tabs import Tab, Tabs
 
@@ -168,6 +169,7 @@ class BrowserPool:
         tabs = Tabs(context, self.settings.max_tabs, self.clock)
         if named := self.profiles.by_key(agent_id):
             await confine(context, named)
+        await given_back(context, profile)
         session = Session(agent_id, context, proxy, tabs, self.clock(), profile=profile)
         session.downloads = Downloads(context, held)
         context.on("close", lambda _context: self._closed(session))

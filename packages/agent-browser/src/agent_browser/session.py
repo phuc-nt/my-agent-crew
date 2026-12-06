@@ -12,6 +12,7 @@ from agent_browser.downloads import Downloads
 from agent_browser.launch import shut_down
 from agent_browser.logins import remember
 from agent_browser.proxy import FilteringProxy
+from agent_browser.session_cookies import keep
 from agent_browser.tabs import Tabs
 
 
@@ -35,5 +36,6 @@ class Session:
     async def close(self) -> None:
         # Where it is signed in is read while it can still say (`logins.py`).
         await remember(self.context, self.profile)
+        await keep(self.context, self.profile)
         await shut_down(self.context)
         await self.proxy.stop()

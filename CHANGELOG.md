@@ -11,6 +11,14 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Fixed
+
+- A sign-in kept by a session cookie (no expiry) was lost each time the browser stopped (idle
+  stop, a Live View's end, a restart), so a site signed in to in a Live View, such as
+  Goodreads, was signed out by the next run. A browser that closes writes its session cookies
+  beside its profile (`crew-session-cookies.json`, mode 600) and the next one on that profile
+  gets back those it lacks; one the site set again since is left as the browser has it.
+
 ## [0.48.1] - 2026-12-06
 
 ### Fixed

@@ -748,6 +748,11 @@ thế cho cả khách chưa đăng nhập.
   site sẽ từ chối. User agent thì không ghi `HeadlessChrome`: trình duyệt gửi user agent của
   chính Chromium đã cài với chữ `Chrome`, vì có site (Goodreads) trả trang trắng cho trình duyệt
   tự xưng headless.
+- Cookie phiên (không hạn) thường mất khi trình duyệt dừng. Ở đây trình duyệt dừng lúc rảnh, lúc
+  Live View xong, lúc máy ngủ, nên trước khi đóng nó ghi cookie phiên vào
+  `crew-session-cookies.json` cạnh profile (quyền 600), và lần mở kế trả lại những cookie còn
+  thiếu. Cookie mà site đặt lại trong lúc đó thì giữ bản của trình duyệt. Tệp này chứa giá trị
+  cookie, nên cũng là một đăng nhập như chính profile.
 - Bước của run chỉ giữ 160 ký tự đầu của kết quả, nên ảnh nhỏ trên dòng thời gian cần dòng "Đã
   lưu ảnh chụp…" nằm trọn trong đó; đường dẫn quá dài thì dòng thời gian không có ảnh nhỏ.
 
