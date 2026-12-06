@@ -28,6 +28,10 @@ RECIPE_NO_EXPECT = (
 RECIPE_EFFECT = "`effect` là một trong {effects}."
 RECIPE_EFFECT_LOW = "Recipe có thao tác trên trang thì không là `effect: read`."
 RECIPE_SHARED_PROFILE = "Recipe chung của crew chạy trên profile mới và không ghi profile nào."
+RECIPE_PROFILE_NOT = (
+    "Recipe {name} ghi profile {profile}, nhưng agent này không được cho mượn profile đó: ghi"
+    " một trong {granted} hoặc bỏ trống."
+)
 RECIPE_RETURNS = "`returns` là tên mà một bước read hay extract giữ ở `as`."
 RECIPE_PARAM_BAD = "Tham số {name} là `type: string` hoặc `type: integer`."
 RECIPE_PARAM_PATTERN = "Tham số {name} là chữ nên cần `pattern` mà giá trị của nó khớp."

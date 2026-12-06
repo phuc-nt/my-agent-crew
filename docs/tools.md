@@ -762,6 +762,9 @@ thế cho cả khách chưa đăng nhập.
 dưới một cái tên, cho các host của nó, và cho những agent nó liệt kê mượn. Agent không chọn hồ sơ:
 `browser_navigate` tới một host của hồ sơ thì trang mở trên hồ sơ ấy, và hồ sơ không mở được host
 nào ngoài danh sách của nó. Mỗi lúc chỉ một agent giữ một hồ sơ; agent khác nhận câu "đang bận".
+Recipe của riêng agent chạy cũng theo luật ấy: trên hồ sơ mà host đầu trong `hosts` của nó mở, hay
+trên hồ sơ nó ghi ở khoá `profile` (phải là hồ sơ agent được mượn, không thì bị từ chối và nói tên
+các hồ sơ được mượn). Recipe chung của crew không ghi `profile`, chạy trên một hồ sơ mới.
 
 **Live View** cho chủ nhân tự thao tác trong trình duyệt của agent (hay một hồ sơ đặt tên) ở một
 thẻ riêng, mở từ thẻ trình duyệt trên trang của agent. Hình là screencast CDP (jpeg, rộng tối đa

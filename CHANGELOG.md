@@ -11,6 +11,13 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Fixed
+
+- A recipe of an agent's own ran on the agent's own browser even when it named a profile
+  (`profile:`) or its host belonged to a named profile, so a recipe that needed the sign-in
+  kept on that profile found the site signed out. It now runs where `browser_navigate` opens
+  its first host, or on the profile it names; a profile not lent to the agent is refused.
+
 ## [0.48.2] - 2026-12-06
 
 ### Fixed

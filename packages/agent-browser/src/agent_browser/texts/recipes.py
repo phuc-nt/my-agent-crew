@@ -30,6 +30,10 @@ RECIPE_NO_EXPECT = (
 RECIPE_EFFECT = "`effect` is one of {effects}."
 RECIPE_EFFECT_LOW = "A recipe that acts on a page is not `effect: read`."
 RECIPE_SHARED_PROFILE = "A recipe of the crew's runs on a fresh profile and names none."
+RECIPE_PROFILE_NOT = (
+    "Recipe {name} names the profile {profile}, which is not lent to this agent: name one of"
+    " {granted} or none."
+)
 RECIPE_RETURNS = "`returns` names what a read or extract step keeps `as`."
 RECIPE_PARAM_BAD = "Parameter {name} is `type: string` or `type: integer`."
 RECIPE_PARAM_PATTERN = "Parameter {name} is text, so it needs a `pattern` that its values match."

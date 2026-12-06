@@ -68,6 +68,18 @@ async def fresh_kit(kit: Kit) -> AsyncIterator[Kit]:
         shutil.rmtree(kit.pool.root / agent, ignore_errors=True)
 
 
+def browser_for(kit: Kit, recipe: Recipe) -> str:
+    """The named profile an agent's own recipe names, else the one its first host opens on."""
+    if not recipe.profile:
+        return kit.key_for(recipe.hosts[0].removeprefix("*."))
+    granted = {p.name: p.key for p in kit.pool.profiles.granted(kit.agent_id)}
+    if recipe.profile not in granted:
+        names = ", ".join(sorted(granted)) or "—"
+        said = r.RECIPE_PROFILE_NOT.format(name=recipe.name, profile=recipe.profile, granted=names)
+        raise ToolError(said)
+    return granted[recipe.profile]
+
+
 async def run_kept(
     kit: Kit,
     book: RecipeBook,
@@ -78,7 +90,13 @@ async def run_kept(
 ):
     """Run a kept recipe on the right profile, on the highest rung it may, and count it."""
     if scope == OWN:
-        return await run_ladder(kit, book, recipe, scope, values, allowed)
+        owner = kit.owner()
+        before, kit.where[owner] = kit.key(), browser_for(kit, recipe)
+        try:
+            return await run_ladder(kit, book, recipe, scope, values, allowed)
+        except BaseException:  # a run that failed leaves the conversation where it was
+            kit.where[owner] = before
+            raise
     async with fresh_kit(kit) as fresh:
         return await run_ladder(fresh, book, recipe, scope, values, allowed)
 
