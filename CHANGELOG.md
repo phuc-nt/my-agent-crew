@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-06
+
 ### Fixed
 
 - **A failed recipe shows its file**: the answer of `browser_recipe` when a step fails, and

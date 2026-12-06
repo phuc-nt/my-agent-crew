@@ -497,7 +497,7 @@ wheels = [
 
 [[package]]
 name = "my-agent-crew"
-version = "0.44.0"
+version = "0.44.1"
 source = { editable = "." }
 dependencies = [
     { name = "agent-browser" },
