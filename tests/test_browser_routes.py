@@ -17,17 +17,10 @@ from typing import Any
 import httpx
 import pytest
 import pytest_asyncio
+from agent_browser import kit
 from agent_browser.handoff import HANDOFF
 from agent_browser.install import NO_BROWSER, Installed
-from agent_browser.kit import (
-    ACT,
-    BROWSER_TOOLS,
-    DOWNLOAD,
-    NAVIGATE,
-    READ_TOOLS,
-    SCREENSHOT,
-    SNAPSHOT,
-)
+from agent_browser.kit import ACT, DOWNLOAD, NAVIGATE, RECIPE_TOOLS, SCREENSHOT, SNAPSHOT
 from agent_browser.launch import launch
 from agent_browser.login import LoginWindows
 from agent_browser.pool import BrowserPool
@@ -46,6 +39,9 @@ from my_agent_crew.tools.registry import ToolError
 from tests.browser_crew import ACTS, HERE, ON, READS, Screen, browser_tools, built, crew_home
 from tests.browser_servers import Clock, Site, local_names, only
 
+# An agent of the crew holds a book of recipes: its reading tools bring the recipe ones.
+READ_TOOLS = (*kit.READ_TOOLS, *RECIPE_TOOLS)
+BROWSER_TOOLS = (*READ_TOOLS, ACT, DOWNLOAD)
 LONG_TITLE = "Tên trang rất dài " * 20
 PAGES = {
     "/": "<title>Cửa hàng</title><h1>Đơn hàng</h1>",
@@ -200,7 +196,7 @@ async def test_the_crews_tool_list_marks_the_browser_tools_as_the_browser_keys_t
     )
     assert listed[ACT]["agents"] == listed[DOWNLOAD]["agents"] == ["coach"]
     asking = [name for name in BROWSER_TOOLS if listed[name]["requires_approval"]]
-    assert asking == [NAVIGATE, ACT, DOWNLOAD]
+    assert asking == [NAVIGATE, *RECIPE_TOOLS, ACT, DOWNLOAD]
     # And none of them is an agent's list's to give, whatever the agent's key says.
     for agent in (await crew.client.get("/api/agents")).json():
         assert not set(agent["listable_tools"]) & {*BROWSER_TOOLS, HANDOFF}, agent["id"]

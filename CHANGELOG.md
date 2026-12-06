@@ -39,6 +39,30 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   same approval gate and never auto-approved; it answers `done` with the output, or
   `awaiting_approval` with a call id read back at `GET …/browser/call/{call_id}`.
   `GET …/browser/tools` lists what can be called.
+- **`browser_act` by role and name**: `target={role, name, within?, nth?}` instead of a ref.
+  No element or several fail clearly; stop words still ask.
+- **Browser recipes**: a task done once in the browser is saved (`browser_recipe_save`, from
+  what was just done or as YAML) and run again step by step with no model (`browser_recipe`).
+  Files live in `agents/<id>/recipes/*.yaml`; the crew's shared ones in `recipes/*.yaml` run
+  on a fresh profile that is thrown away. Parameters have patterns and never stand in a host;
+  a page that leaves the recipe's hosts stops the run. A recipe that acts asks on its first
+  run and whenever its file changed; `send`/`delete` always ask. Two failures mark a recipe
+  broken (an inbox notice); `browser_recipe_fix` applies a fix of a read recipe once it runs
+  and turns a fix of one that acts into a proposal. Versions are kept for rollback. Routes:
+  `GET/PUT /api/agents/{id}/recipes[/{name}]`, `POST .../{name}/rollback`, `.../{name}/accept`,
+  `GET /api/recipes`, `GET /api/recipes/{name}/export`, `POST /api/recipes/import`. A script
+  job of an agent with `script_calls: gated` runs `tools.browser_recipe(...)` with no model.
+- **A recipe's own call**: an `api:` block names the JSON call behind a recipe (method, url,
+  JSON body, `prime` for a CSRF token from a meta tag, a JSON key or a header, `expect`,
+  `returns` as paths such as `quotes[].text`). The call is first only compared to the steps;
+  after five matching runs on two sets of values it is made from a page of the site (fetch with
+  the browser's session), and falls back to the steps in the same run when it fails. With the
+  browser down it goes out with no browser from the profile's session box (cookies handed back
+  to the browser after), through the same host rule, private-address refusal and egress count.
+  A call that writes runs once the site's own page was seen making it, is asked for whole the
+  first time, and never falls back to the steps; ask words are also checked on its path, body
+  keys and `operationName`. `browser_map: true` in `agent.yaml` lets recipe runs note the calls
+  pages make, per host, by shape only (no cookie, token or value).
 
 ### Changed
 

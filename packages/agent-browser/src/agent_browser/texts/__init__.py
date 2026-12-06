@@ -10,7 +10,7 @@ from __future__ import annotations
 from types import ModuleType
 from typing import Any
 
-from agent_browser.texts import browser, common, fence, files, live, tools
+from agent_browser.texts import browser, common, fence, files, live, recipes, tools
 
 GROUPS: dict[str, ModuleType] = {
     "browser": browser,
@@ -18,6 +18,7 @@ GROUPS: dict[str, ModuleType] = {
     "fence": fence,
     "files": files,
     "live": live,
+    "recipes": recipes,
     "tools": tools,
 }
 

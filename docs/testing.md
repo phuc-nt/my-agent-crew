@@ -7585,6 +7585,49 @@ gói không được trùng với tệp nào trong `tests/`.
     caller; lời gọi phải hỏi chờ thẻ duyệt và được đọc lại; tool không có hay agent không có là 404).
   - vitest: `web/src/components/agent-editor/browser-card.test.tsx` (thẻ trình duyệt mở Live View
     của agent ở thẻ mới, không có link khi trình duyệt tắt).
+- **phần tử theo role và tên**:
+  - pytest: `tests/test_browser_targets.py` (`browser_act` nhận `target={role, name, within?, nth?}`
+    thay cho ref: tìm đúng phần tử trong dàn ý đã cho model xem, không phân biệt hoa thường và
+    khoảng trắng, `within` theo tên phần tử bao quanh, `nth` đếm từ 1; không có phần tử nào hay có
+    hai trở lên thì báo rõ và không làm gì; target sai dạng bị từ chối; chữ dừng vẫn hỏi người như
+    với ref; lần làm được ghi vào vết với role và tên của phần tử).
+- **recipe chạy lại không cần model**:
+  - pytest: `tests/test_browser_recipe_format.py` (tệp YAML được đọc và kiểm trước khi chạy: bước
+    navigate/act/read/extract/wait/assert, tham số có type và pattern; tham số không bao giờ đứng
+    trong host hay scheme; navigate ra ngoài `hosts` bị từ chối; recipe có thao tác không được khai
+    `effect: read`; bước cuối phải nói điều gì cho thấy nó chạy đúng; recipe chung không ghi
+    profile; giá trị được mã hoá đúng chỗ của nó trong địa chỉ; giá trị sai pattern, sai kiểu, thiếu
+    hay thừa bị từ chối).
+  - pytest: `tests/test_browser_recipes.py` (trên site trích dẫn chạy ở máy: recipe đọc chạy không
+    hỏi và trả đúng phần đã đọc, đếm lần chạy và thời gian theo bậc; giá trị sai pattern không mở
+    trang nào; recipe điền và bấm theo role và tên; recipe có thao tác hỏi người ở lần chạy đầu và
+    mỗi khi tệp bị sửa ngoài trình duyệt; bước có chữ dừng hỏi trước, `effect: send` luôn hỏi;
+    trang chuyển sang host khác thì dừng, hai lần hỏng thì `broken` và có sự kiện; nút đổi tên thì
+    báo đúng bước và lý do; việc vừa làm được lưu thành recipe với giá trị thành tham số, chạy được
+    với giá trị khác; script của agent `script_calls: gated` gọi được `browser_recipe`).
+  - pytest: `tests/test_browser_recipe_heal.py` (lưu recipe có thao tác thì người đọc các bước
+    trước và recipe được giữ ở trạng thái chưa chạy; bản sửa của recipe đọc chạy thử rồi thành phiên
+    bản mới, quay lại phiên bản cũ được; bản sửa không được đổi `effect`; bản sửa của recipe có thao
+    tác chỉ là đề xuất chờ người; recipe chung chạy trên profile mới, không thấy cookie của agent, và
+    profile ấy bị xoá sau đó).
+  - pytest: `tests/test_api_recipes.py` (`GET/PUT /api/agents/{id}/recipes`: tệp người viết được giữ
+    ở trạng thái chưa chạy, danh sách kèm số lần chạy theo bậc; tệp sai hay ghi tên khác bị từ chối;
+    `rollback` và `accept`; recipe chung được xem trước rồi mới nhập theo đúng phiên bản đã xem, xuất
+    ra đúng tệp; recipe hỏng và bản sửa chờ duyệt thành thông báo trong inbox).
+  - pytest: `tests/test_browser_recipe_api_format.py` (khối `api:` được đọc đủ phần; lời gọi không
+    được nói `effect` thấp hơn method của nó hay cao hơn recipe; url chỉ tới `hosts`, không có tham
+    số trong host, header ngoài danh sách bị từ chối, `returns` phải là tên các bước đã đọc; đường dẫn
+    JSON lấy đúng giá trị; bản đồ lời gọi của site chỉ giữ tên, không giữ cookie, token hay giá trị;
+    hộp phiên gửi cookie đúng host, giữ cookie site đặt, xoá cookie `Max-Age=0`, quyền 600).
+  - pytest: `tests/test_browser_recipe_api.py` (trên site ở máy: lời gọi được tin sau năm lần khớp với
+    hai bộ giá trị, rồi chạy từ trang `/` mà không mở `/scroll`; bản đồ có hình dạng lời gọi mà không
+    có giá trị; lời gọi hỏng thì xuống chạy theo bước trong cùng lần chạy, không tính là hỏng; khi
+    browser tắt lời gọi đi không cần browser qua proxy có đếm egress, cookie site đặt được trả về
+    browser lần sau; lời gọi ghi chỉ dùng khi trang của site đã được thấy gọi nó, lần đầu hỏi kèm
+    nguyên request, mang token CSRF lấy từ meta, hỏng thì không làm lại bằng các bước; từ trong danh
+    sách hỏi ở path hay khoá body vẫn hỏi).
+  - pytest: `tests/test_browser_config.py` (`browser_map` chỉ bật khi `agent.yaml` của agent ghi
+    `true`, giá trị khác bị từ chối).
 
 ## Thanh duyệt, duyệt qua Telegram và Claude qua Anthropic API
 

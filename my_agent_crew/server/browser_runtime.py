@@ -24,6 +24,7 @@ from agent_browser.login import LoginWindows
 from agent_browser.pool import BrowserPool
 from agent_browser.profiles import Profiles
 
+from my_agent_crew.browser.recipes import book_for, events_of
 from my_agent_crew.browser.tools import build_browser_tools, handoff_for
 from my_agent_crew.config_browser import CHANNELS, BrowserSettings, browser_root, profile_dir
 from my_agent_crew.config_browser_profiles import crew_browser
@@ -167,6 +168,8 @@ def browser_tools_of(
         vision=vision,
         write_paths=profile.settings.write_paths,
         handoff=handoff_for(profile.settings.web_url),
+        recipes=None if pool is None else book_for(pool.root, profile.id),
+        events=events_of(pool),
     )
 
 

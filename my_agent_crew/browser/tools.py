@@ -15,7 +15,8 @@ from typing import Any
 from agent_browser import tool as package
 from agent_browser.handoff import Handoff, live_link
 from agent_browser.pool import BrowserPool
-from agent_browser.ports import VisionError
+from agent_browser.ports import Events, VisionError
+from agent_browser.recipe_store import RecipeBook
 from agent_browser.settings import BrowserSettings
 from agent_browser.tools import build_browser_tools as build_package_tools
 
@@ -96,6 +97,8 @@ def build_browser_tools(
     vision: Any = None,
     write_paths: Sequence[str] = (),
     handoff: Handoff | None = None,
+    recipes: RecipeBook | None = None,
+    events: Events | None = None,
 ) -> list[Tool]:
     """`limit` is what the agent's registry cuts an answer at; `vision` its vision chain,
     when the machine has one."""
@@ -112,5 +115,7 @@ def build_browser_tools(
         owner=owner,
         inside=resolve_inside,
         handoff=handoff,
+        recipes=recipes,
+        events=events,
     )
     return [engine_tool(tool) for tool in made]

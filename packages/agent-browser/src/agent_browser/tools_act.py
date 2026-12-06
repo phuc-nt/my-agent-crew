@@ -12,13 +12,16 @@ from typing import Any
 
 from agent_browser import act as a
 from agent_browser import kit as k
+from agent_browser import trail
 from agent_browser.act_page import NAME_CHARS, current, guard, perform
 from agent_browser.kit import Kit, one_line, text_of, timed_out
 from agent_browser.policy import host_allowed, host_of
 from agent_browser.report import page_report
-from agent_browser.snapshot import Shown
+from agent_browser.snapshot import Node, Shown
 from agent_browser.tabs import Tab
+from agent_browser.targets import resolved
 from agent_browser.texts import browser as t
+from agent_browser.texts import recipes as r
 from agent_browser.texts import tools as d
 from agent_browser.tool import Tool, ToolError
 
@@ -59,8 +62,12 @@ def build_act(kit: Kit) -> Tool:
 
     def ask(args: dict[str, Any]) -> str | None:
         """Why this call stops for a person, None when it need not. It only reads."""
-        kind, ref, name = (text_of(args, key) for key in ("kind", "ref", "name"))
         shown, url, host = seen(kit, text_of(args, "tab"))
+        try:
+            args, _node = resolved(shown, args)
+        except ToolError:
+            return None  # names no element: the call refuses by itself
+        kind, ref, name = (text_of(args, key) for key in ("kind", "ref", "name"))
         said = quoted(name)
         if kind == "upload":
             path = one_line(text_of(args, "path"), a.PATH_CHARS)
@@ -73,7 +80,15 @@ def build_act(kit: Kit) -> Tool:
         word = a.word_for(kit.ask, kind, name, text_of(args, "value"), node)
         return t.ASK_WORD.format(kind=kind, name=said, host=host, word=word) if word else None
 
+    def record(owner: str, asked: a.Asked, node: Node) -> None:
+        said = {"text": asked.text, "key": asked.key, "value": asked.value}
+        target = {"role": node.role, "name": node.name}
+        trail.note(
+            kit.pool, kit.agent_id, kit.owner(), "act", kind=asked.kind, target=target, **said
+        )
+
     async def run(args: dict[str, Any]) -> str:
+        args, named = resolved(seen(kit, text_of(args, "tab"))[0], args)
         asked = a.read(args, kit.workspace, kit.inside)
         wait = k.number(args, "timeout_s", *ACT_SECONDS)
         done = ""
@@ -91,6 +106,9 @@ def build_act(kit: Kit) -> Tool:
                         raise
                     raise ToolError(t.ACT_TIMEOUT.format(ref=asked.ref, seconds=wait)) from exc
                 done = t.ACT_DONE.format(kind=asked.kind, ref=asked.ref)
+                record(tab.owner, asked, node)
+                if named is not None:
+                    done += " " + r.TARGET_RESOLVED.format(role=node.role, name=quoted(node.name))
                 closed = t.ACT_TAB_CLOSED.format(kind=asked.kind, ref=asked.ref, label=tab.label)
                 page = tab.page
                 await k.settle(page)
@@ -109,10 +127,11 @@ def build_act(kit: Kit) -> Tool:
         name=k.ACT,
         description=d.ACT_DESCRIPTION,
         parameters=k.schema(
-            ("kind", "ref", "name"),
+            ("kind",),
             kind=("string", d.PARAM_KIND),
             ref=("string", d.PARAM_REF),
             name=("string", d.PARAM_NAME),
+            target=("object", r.PARAM_TARGET),
             text=("string", d.PARAM_ACT_TEXT),
             key=("string", d.PARAM_KEY),
             value=("string", d.PARAM_VALUE),

@@ -170,6 +170,13 @@ def test_a_host_list_holds_only_host_names(settings, tmp_path, hosts):
         parsed(on(settings), tmp_path, f"browser: act\nbrowser_hosts: {hosts}\n")
 
 
+def test_recipe_runs_note_a_sites_calls_only_where_the_agents_file_says_so(settings, tmp_path):
+    assert not parsed(on(settings), tmp_path, "browser: act\n").map
+    assert parsed(on(settings), tmp_path, "browser: act\nbrowser_map: true\n").map
+    with pytest.raises(ValueError, match="browser_map must be true or false"):
+        parsed(on(settings), tmp_path, "browser: act\nbrowser_map: maybe\n")
+
+
 @pytest.fixture
 def crew(tmp_path: Path):
     home = tmp_path / "home"

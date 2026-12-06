@@ -12,8 +12,9 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from agent_browser import kit
 from agent_browser.install import NO_BROWSER, NO_PACKAGE, Installed
-from agent_browser.kit import ACT, BROWSER_TOOLS, NAVIGATE, READ_TOOLS
+from agent_browser.kit import ACT, DOWNLOAD, NAVIGATE, RECIPE_TOOLS
 from agent_browser.pool import BrowserPool
 
 from my_agent_crew import texts
@@ -31,6 +32,9 @@ from tests.browser_crew import crew_home as crew
 from tests.test_shell_network_sandbox import needs_sandbox
 from tests.test_tools_pdf import typeset
 
+# An agent of the crew holds a book of recipes: its reading tools bring the recipe ones.
+READ_TOOLS = (*kit.READ_TOOLS, *RECIPE_TOOLS)
+BROWSER_TOOLS = (*READ_TOOLS, ACT, DOWNLOAD)
 LOG = "my_agent_crew.server.browser_runtime"
 ASSEMBLY = "my_agent_crew.server.tool_assembly"
 SCRIPT = "tool_script"
@@ -173,7 +177,7 @@ def test_a_script_calls_the_tools_that_only_look_and_a_gated_one_the_rest(tmp_pa
     def reached(**scope) -> set[str]:
         return {tool.name for tool in callable_tools(held, **scope)} & set(BROWSER_TOOLS)
 
-    assert reached() == set(READ_TOOLS) - {NAVIGATE}
+    assert reached() == set(kit.READ_TOOLS) - {NAVIGATE}
     assert reached(gated=True) == set(BROWSER_TOOLS)
 
 
@@ -406,6 +410,7 @@ class Rounds:
         self.shut, self.shut_when_stopped = False, False
         self.on_lost: list = []
         self.done = asyncio.Event()
+        self.root = Path("/nonexistent/browser")  # where no recipe is kept
 
     def running(self, agent_id: str) -> None:
         return None

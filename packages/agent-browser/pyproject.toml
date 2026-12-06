@@ -5,9 +5,11 @@ description = "A guarded browser for language-model agents: read and act on page
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "httpx>=0.28",
     "playwright>=1.63,<1.64",
     # The Live View and remote-call routes (`web.py`); any ASGI harness mounts them.
     "starlette>=0.46",
+    "pyyaml>=6.0.3",
 ]
 
 [project.optional-dependencies]
