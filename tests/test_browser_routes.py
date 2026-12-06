@@ -21,8 +21,6 @@ from agent_browser import kit
 from agent_browser.handoff import HANDOFF
 from agent_browser.install import NO_BROWSER, Installed
 from agent_browser.kit import ACT, DOWNLOAD, NAVIGATE, RECIPE_TOOLS, SCREENSHOT, SNAPSHOT
-from agent_browser.launch import launch
-from agent_browser.login import LoginWindows
 from agent_browser.pool import BrowserPool
 
 from my_agent_crew import texts
@@ -36,7 +34,7 @@ from my_agent_crew.server.app import create_app
 from my_agent_crew.server.runtime import Runtime
 from my_agent_crew.server.runtime_connections import channel_key, commit, prepare
 from my_agent_crew.tools.registry import ToolError
-from tests.browser_crew import ACTS, HERE, ON, READS, Screen, browser_tools, built, crew_home
+from tests.browser_crew import ACTS, HERE, ON, READS, browser_tools, built, crew_home
 from tests.browser_servers import Clock, Site, local_names, only
 
 # An agent of the crew holds a book of recipes: its reading tools bring the recipe ones.
@@ -56,10 +54,6 @@ PAGES = {
 SHOT_LINE = re.compile(
     r"^Đã lưu ảnh chụp tab [a-z0-9_-]+ vào (.*?\d{8}T\d{6}Z-[a-z0-9_-]+\.(?:png|jpg))\."
 )
-# No window a person signs in through is open, and one can be opened now.
-NO_WINDOW = {"open": False, "until": None, "available": True, "why": ""}
-# An agent with no browser has no profile to sign in on.
-NO_PROFILE = {"open": False, "until": None, "available": False, "why": "off"}
 # A browser that is down, on a profile no browser ever closed on.
 DOWN = {
     "enabled": True,
@@ -68,7 +62,6 @@ DOWN = {
     "busy": False,
     "idle_seconds": None,
     "tabs": [],
-    "login": NO_WINDOW,
     "logins": None,
     "logins_more": 0,
 }
@@ -82,15 +75,10 @@ class Crew:
     home: Path
     clock: Clock
     env: dict[str, str]
-    screen: Screen
 
     @property
     def pool(self) -> BrowserPool:
         return self.rt.browsers.pool
-
-    @property
-    def windows(self) -> LoginWindows:
-        return self.rt.browsers.windows
 
     async def call(self, agent_id: str, tool: str, conversation: str = "", **args: Any) -> str:
         """One call of an agent's own tool, as a turn of that conversation makes it; as a
@@ -117,14 +105,11 @@ async def serving(
     root: Path, monkeypatch, eyes: bool = False, **agents: str
 ) -> AsyncIterator[Crew]:
     """A crew served on the test's own loop, whose browsers reach one local server. With
-    `eyes` the crew has a model that reads pictures. Its screen is what the test says it is,
-    and the window a person would sign in through is a Chromium nobody sees."""
-    site, clock, screen = Site(PAGES), Clock(), Screen()
+    `eyes` the crew has a model that reads pictures."""
+    site, clock = Site(PAGES), Clock()
     monkeypatch.setattr(browser_runtime, "installed", lambda channel, env: HERE)
     reaching = functools.partial(BrowserPool, resolver=local_names, allow=only(site), clock=clock)
     monkeypatch.setattr(browser_runtime, "BrowserPool", reaching)
-    unseen = functools.partial(LoginWindows, console=screen, opener=launch)
-    monkeypatch.setattr(browser_runtime, "LoginWindows", unseen)
     env = crew_home(root, **agents) | ({"MY_AGENT_VISION_ROUTES": "fake:echo"} if eyes else {})
     rt = built(env)
     app = create_app(rt, schedule=False)
@@ -132,7 +117,7 @@ async def serving(
         async with app.router.lifespan_context(app):
             transport = httpx.ASGITransport(app=app)
             async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as web:
-                yield Crew(web, rt, site, root / "home", clock, env, screen)
+                yield Crew(web, rt, site, root / "home", clock, env)
     finally:
         # Browsers that never stop are a failed test, not a run that never ends.
         async with asyncio.timeout(60):
@@ -162,7 +147,7 @@ async def test_a_browser_that_is_down_is_told_so_and_asking_starts_nothing(crew:
     assert await crew.told("coach") == {"mode": "act", **DOWN}
     assert await crew.told("reader") == {"mode": "read", **DOWN}
     for without in ("plain", "default"):
-        assert await crew.told(without) == {"mode": "off", **DOWN, "login": NO_PROFILE}, without
+        assert await crew.told(without) == {"mode": "off", **DOWN}, without
 
     # Nor does stopping one that is down, or closing a tab of it.
     reply = await crew.client.post("/api/agents/coach/browser/stop")
@@ -271,7 +256,6 @@ async def test_a_running_browser_is_told_by_its_tabs_last_used_first(crew: Crew)
                 "busy": False,
             },
         ],
-        "login": NO_WINDOW,
         # It can be asked now, and holds nothing a site would know a person by.
         "logins": [],
         "logins_more": 0,
@@ -349,7 +333,6 @@ async def test_an_agent_whose_machine_has_no_browser_to_start_is_told_which_part
         **DOWN,
         "enabled": enabled,
         "installed": installed,
-        "login": NO_PROFILE,
     }
     assert (stopped.status_code, stopped.json()) == (200, {"stopped": False})
     assert (closed.status_code, closed.json()) == (404, {"detail": told_to_the_web.TAB_UNKNOWN})
@@ -457,7 +440,7 @@ async def test_an_agent_taken_off_the_browser_has_the_one_it_left_running_stoppe
     assert reply.status_code == 200, reply.text
     assert crew.pool.running("coach") is None
     assert browser_tools(crew.rt, "coach") == []
-    assert await crew.told("coach") == {"mode": "off", **DOWN, "login": NO_PROFILE}
+    assert await crew.told("coach") == {"mode": "off", **DOWN}
     # Its logins wait for the day it is given the browser back; the others' browsers stay up.
     assert (browser_root(crew.home) / "coach").is_dir()
     assert crew.pool.running("reader") is other
@@ -500,7 +483,7 @@ async def test_a_turn_still_running_when_its_agent_loses_the_browser_browses_no_
     assert reply.status_code == 200, reply.text
     assert await refused("coach") == told_to_a_model.BROWSER_GONE
     assert crew.pool.running("coach") is None
-    assert await crew.told("coach") == {"mode": "off", **DOWN, "login": NO_PROFILE}
+    assert await crew.told("coach") == {"mode": "off", **DOWN}
     # Given the browser back, the agent's next turn browses, signed in as before. The turn
     # that was running when it lost the browser is not given it back.
     reply = await crew.client.patch("/api/agents/coach", json={"profile": {"browser": "act"}})

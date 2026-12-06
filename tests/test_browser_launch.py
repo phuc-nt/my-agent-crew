@@ -232,27 +232,6 @@ async def test_an_agents_own_browser_is_started_unseen_with_a_page_of_one_size(t
     assert profile.is_dir() and profile.stat().st_mode & 0o777 == 0o700
 
 
-async def test_a_window_is_started_shown_sized_by_the_person_and_behind_the_same_proxy(tmp_path):
-    chromium, profile = Chromium(), tmp_path / "browser" / "coach"
-
-    await launch(SimpleNamespace(chromium=chromium), profile, "chrome", PROXY, headed=True)
-
-    assert chromium.asked == {
-        "profile": str(profile),
-        "headless": False,
-        "channel": "chrome",
-        "proxy": PROXY,
-        "accept_downloads": False,
-        # What keeps anything from leaving beside the proxy is the window's too: the switches,
-        # the driver's list folded into the crew's, and the preferences in the profile.
-        "args": list(ARGS),
-        "ignore_default_args": [DRIVER_SWITCH],
-        "chromium_sandbox": sys.platform == "darwin",
-        "no_viewport": True,
-    }
-    assert kept_in(profile) == PREFERENCES
-
-
 async def test_a_file_a_page_sends_is_kept_only_where_a_folder_is_named_for_it(tmp_path):
     chromium, held = Chromium(), tmp_path / "held"
     driver = SimpleNamespace(chromium=chromium)

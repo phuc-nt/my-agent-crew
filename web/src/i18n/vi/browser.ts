@@ -52,7 +52,6 @@ export const viBrowser = {
       notInstalled: "Máy này chưa cài trình duyệt. Xem mục Kết nối.",
       stopped: "Chưa chạy. Trình duyệt tự mở khi agent gọi một công cụ trình duyệt, và tự tắt sau một lúc không dùng.",
       // In place of the line above while a person's own window holds the profile.
-      loginOpen: "Agent không dùng được trình duyệt trong lúc cửa sổ đăng nhập đang mở.",
       running: (tabs: number) => `Đang chạy · ${tabs} tab`,
       working: "đang làm việc",
       inUse: "đang dùng",
@@ -71,29 +70,9 @@ export const viBrowser = {
       stopping: "Đang dừng…",
       stopNote: "Đăng nhập vẫn được giữ; lần gọi kế tiếp của agent sẽ mở lại trình duyệt.",
       live: "Mở Live View",
-      liveNote: "Tự thao tác trong trình duyệt của agent ở một thẻ mới; agent đợi đến khi bạn bấm Xong.",
+      liveNote: "Tự thao tác trong trình duyệt của agent ở một thẻ mới, ví dụ đăng nhập vào một trang; agent đợi đến khi bạn bấm Xong.",
       // The state could not be read again: what is on screen may be a few seconds old.
       readFailed: (message: string) => `Không đọc được trạng thái trình duyệt: ${message}`,
-    },
-    // The window a person signs in through, on the card. It opens on the screen of the
-    // machine the crew runs on, which may not be the one this page is read on.
-    login: {
-      open: (clock: string | null) =>
-        `Cửa sổ đăng nhập đang mở trên màn hình của máy chạy đội.${clock === null ? "" : ` Tự đóng lúc ${clock}.`}`,
-      done: "Xong",
-      closing: "Đang đóng…",
-      address: "Địa chỉ mở sẵn (không bắt buộc)",
-      start: "Mở cửa sổ đăng nhập",
-      starting: "Đang mở…",
-      hint: "Cửa sổ hiện trên màn hình của máy chạy đội, không phải trên thiết bị đang xem trang này. Trong lúc cửa sổ mở, trình duyệt của agent dừng và các tab của nó đóng. Cửa sổ tự đóng sau một lúc.",
-      // What is in the way, by the server's own word for it.
-      why: {
-        no_console: "Máy chủ của đội không chạy trong phiên màn hình nào đang mở, nên không có chỗ hiện cửa sổ đăng nhập.",
-        locked: "Màn hình của máy đang khoá. Mở khoá thì mở được cửa sổ đăng nhập.",
-        busy: "Agent đang dùng trình duyệt cho một lần gọi. Chờ lần gọi đó xong, hoặc dừng trình duyệt, rồi mở cửa sổ đăng nhập.",
-      },
-      // For a word a later server adds.
-      notNow: "Lúc này chưa mở được cửa sổ đăng nhập.",
     },
     // Where the browser may still be signed in, on the card: read off its cookies.
     signedIn: {

@@ -11,6 +11,17 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Removed
+
+- **The sign-in window that needed a screen.** A person signs an agent's browser in through its
+  Live View, from any device, so the machine that runs the crew needs no screen. **Breaking:**
+  `POST /api/agents/{id}/browser/login` and `POST /api/agents/{id}/browser/login/done` are gone,
+  and `GET /api/agents/{id}/browser` no longer has the `login` key (`logins` and `logins_more`
+  stay). Live View no longer answers 409 `LoginOpen`. In `agent-browser`, the `login`,
+  `login_window` and `console` modules, `Reserved`, `InUse`, `LOGIN_OPEN`, `BrowserPool.reserved`
+  and `on_lost`, and `launch(headed=)` are gone. The browser card on the web has no window button
+  and no address field; its "Mở Live View" link says it is the way to sign in.
+
 ## [0.45.0] - 2026-12-06
 
 ### Added

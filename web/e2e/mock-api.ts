@@ -388,7 +388,7 @@ export async function mockApi(page: Page, options: MockOptions = {}) {
         .map((p) => ({ slug: p.slug, kind: p.kind, title: p.title, status: p.status, updated: p.updated, sources: p.sources, question_count: p.questions.length }));
       return json({ pages: summaries, kinds: [...new Set(summaries.map((p) => p.kind))], count: summaries.length });
     }
-    const browsed = browser.route(path, method, route.request().postDataJSON());
+    const browsed = browser.route(path, method);
     if (browsed) return json(browsed.body, browsed.status);
     const cooked = recipes.route(path, method, route.request().postDataJSON(), url.searchParams);
     if (cooked) return json(cooked.body, cooked.status);

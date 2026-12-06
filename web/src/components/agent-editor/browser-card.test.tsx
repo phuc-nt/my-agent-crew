@@ -502,8 +502,8 @@ describe("stopping the browser", () => {
     expect(sent()).toEqual(["POST /agents/coach/browser/stop", `GET ${READ}`]);
     expect(browser.running("coach")).toBe(false);
     expect(rows()).toEqual([]);
-    // Nothing is left to stop or close; what is offered is the window to sign in through.
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([vi.browser.login.start]);
+    // Nothing is left to stop or close; Live View is a link, not a button.
+    expect(screen.queryAllByRole("button")).toEqual([]);
     expect(screen.queryByTestId("browser-note")).not.toBeInTheDocument();
   });
 
@@ -529,7 +529,7 @@ describe("stopping the browser", () => {
 
     await line.land();
     expect(state()).toHaveTextContent(t.stopped);
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([vi.browser.login.start]);
+    expect(screen.queryAllByRole("button")).toEqual([]);
   });
 
   it.each([

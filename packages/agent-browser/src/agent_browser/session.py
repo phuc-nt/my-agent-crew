@@ -15,10 +15,6 @@ from agent_browser.proxy import FilteringProxy
 from agent_browser.tabs import Tabs
 
 
-class Reserved(RuntimeError):
-    """The agent's profile is in a person's hands: no browser is started on it."""
-
-
 class Held(RuntimeError):
     """A person drives this browser in a Live View: the agent's tools wait their turn."""
 

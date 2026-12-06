@@ -19,8 +19,7 @@ describe("the browser routes both fakes answer", () => {
       status: 200,
       body: {
         mode: "act", enabled: true, installed: true, running: false, busy: false, idle_seconds: null, tabs: [],
-        // No window is open on its profile, one can be, and nothing was ever written of what it holds.
-        login: { open: false, until: null, available: true, why: "" },
+        // Nothing was ever written of what its profile holds.
         logins: null,
         logins_more: 0,
       },
@@ -92,15 +91,13 @@ describe("the browser routes both fakes answer", () => {
     expect(browser.tabIds("coach")).toEqual([1]);
   });
 
-  it("answers 404 for an agent the crew does not have, on each of the five", () => {
+  it("answers 404 for an agent the crew does not have, on each of the three", () => {
     const browser = crewed();
     const unknown = { status: 404, body: { detail: "unknown agent nobody" } };
 
     expect(browser.route("/agents/nobody/browser", "GET")).toEqual(unknown);
     expect(browser.route("/agents/nobody/browser/stop", "POST")).toEqual(unknown);
     expect(browser.route("/agents/nobody/browser/tabs/1", "DELETE")).toEqual(unknown);
-    expect(browser.route("/agents/nobody/browser/login", "POST", {})).toEqual(unknown);
-    expect(browser.route("/agents/nobody/browser/login/done", "POST")).toEqual(unknown);
   });
 
   it("answers each path to its own method only", () => {
@@ -109,22 +106,21 @@ describe("the browser routes both fakes answer", () => {
     expect(browser.route(BASE, "POST")?.status).toBe(405);
     expect(browser.route(`${BASE}/stop`, "GET")?.status).toBe(405);
     expect(browser.route(`${BASE}/tabs/1`, "GET")?.status).toBe(405);
-    expect(browser.route(`${BASE}/login`, "GET")?.status).toBe(405);
-    expect(browser.route(`${BASE}/login/done`, "GET")?.status).toBe(405);
-    // Nothing was stopped, closed or opened by a request the server would not have routed.
+    // Nothing was stopped or closed by a request the server would not have routed.
     expect(browser.running("coach")).toBe(true);
     expect(browser.tabIds("coach")).toEqual([1]);
-    expect(read(browser).login).toMatchObject({ open: false });
   });
 
-  it("leaves every other path to the fake it sits in", () => {
+  it("leaves every other path to the fake it sits in, the sign-in window's that are gone too", () => {
     const browser = crewed();
 
     for (const path of [
       "/agents/coach", "/agents/coach/browsers", "/agents/coach/browser/tabs", "/agents/coach/browser/stop/now",
-      "/agents/coach/browser/login/now", "/agents/coach/browser/done", "/agents/coach/browser/login/done/now", "/connections", "/browser",
-    ])
+      "/agents/coach/browser/login", "/agents/coach/browser/login/done", "/connections", "/browser",
+    ]) {
       expect(browser.route(path, "GET")).toBeNull();
+      expect(browser.route(path, "POST")).toBeNull();
+    }
   });
 
   it("answers as a server from before the browser when told to: no route, no key, no tool", () => {
@@ -134,8 +130,6 @@ describe("the browser routes both fakes answer", () => {
     expect(browser.route(BASE, "GET")).toEqual({ status: 404, body: { detail: "Not Found" } });
     expect(browser.route(`${BASE}/stop`, "POST")?.status).toBe(404);
     expect(browser.route(`${BASE}/tabs/1`, "DELETE")?.status).toBe(404);
-    expect(browser.route(`${BASE}/login`, "POST", {})?.status).toBe(404);
-    expect(browser.route(`${BASE}/login/done`, "POST")?.status).toBe(404);
     expect(browser.status()).toBeUndefined();
     expect(browser.registryTools()).toEqual([]);
   });

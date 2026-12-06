@@ -12,7 +12,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
-from agent_browser.live import InUse, LiveViews, NotLive
+from agent_browser.live import LiveViews, NotLive
 from agent_browser.live_page import page, script
 from agent_browser.tool import ToolError
 from agent_browser.web import Door, DoorOf, body_of, error
@@ -35,8 +35,6 @@ def _guarded(door_of: DoorOf, handler: Handler) -> Callable[[Request], Awaitable
             return await handler(request, door, door.live, name)
         except NotLive:
             return error(404, "NotLive")
-        except InUse:
-            return error(409, "LoginOpen")
         except (ValueError, ToolError) as exc:
             return error(400, "BadRequest", str(exc))
 

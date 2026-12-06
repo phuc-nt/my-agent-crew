@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING, Any
 
 from agent_browser.install import NO_BROWSER, NO_PACKAGE, Installed, installed
 from agent_browser.live import LiveViews
-from agent_browser.login import LoginWindows
 from agent_browser.pool import BrowserPool
 from agent_browser.profiles import Profiles
 
@@ -62,8 +61,6 @@ class Browsers:
     # None where the machine's file leaves the browser off, or where there is none to start:
     # no agent is given a browser tool then, whatever its own file asks for.
     pool: BrowserPool | None = None
-    # The windows people sign in through, on the profiles the pool's browsers run on.
-    windows: LoginWindows | None = None
     # The crew's named profiles, and the Live Views a person drives a profile from.
     profiles: Profiles = field(default_factory=Profiles)
     live: LiveViews | None = None
@@ -89,12 +86,9 @@ class Browsers:
         }
 
     async def stop(self, agent_id: str) -> bool:
-        """Stop the agent's browser now, and the window a person has open on its profile.
-        What it is signed in to stays in its profile, and its next call starts it again.
-        Whether there was either for this call to stop."""
-        closed = self.windows is not None and await self.windows.done(agent_id)
-        stopped = self.pool is not None and await self.pool.stop(agent_id)
-        return closed or stopped
+        """Stop the agent's browser now. What it is signed in to stays in its profile, and its
+        next call starts it again. Whether there was one for this call to stop."""
+        return self.pool is not None and await self.pool.stop(agent_id)
 
     async def stop_all(self) -> None:
         """The server is stopping: no Chromium of the crew outlives it, seen or unseen, and
@@ -103,14 +97,12 @@ class Browsers:
             self.pool.shut = True
         if self.live is not None:
             await self.live.close_all()
-        if self.windows is not None:
-            await self.windows.close_all()
         if self.pool is not None:
             await self.pool.stop_all()
 
     async def retire(self, agent_id: str) -> bool:
-        """Stop the browser of an agent that is removed or taken off the browser, for good,
-        and the window a person has open on its profile. A turn of its that is still running
+        """Stop the browser of an agent that is removed or taken off the browser, for good. A
+        turn of its that is still running
         holds the tools it began with: they are told before the stop takes its first step, so
         no call of theirs starts it again."""
         if self.pool is None:
@@ -143,7 +135,6 @@ def build_browsers(settings: Settings, env: Mapping[str, str]) -> Browsers:
     if own.enabled and browsers.found.ok:
         # Every host a browser opens is a call out like any other, counted with the rest.
         browsers.pool = BrowserPool(root, own, egress=COUNTER, profiles=profiles)
-        browsers.windows = LoginWindows(browsers.pool)
         browsers.live = LiveViews(browsers.pool, minutes=minutes, events=LoggedEvents())
     elif own.enabled:
         command = browsers.install_command

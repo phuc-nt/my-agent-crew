@@ -1,8 +1,7 @@
 """The browsers of the crew: one Chromium a profile, an agent's own (`<agent_id>`) or a named
 one (`@<name>`, `profiles.py`), started at its first call and stopped when idle or as the
-server stops. Each goes out through a proxy of its own that refuses private addresses. An
-agent whose profile a person signs in on (`login.py`) has no browser until that window
-closes; one a person drives in a Live View (`held`) serves no agent's tool meanwhile."""
+server stops. Each goes out through a proxy of its own that refuses private addresses. One a
+person drives in a Live View (`held`) serves no agent's tool meanwhile."""
 
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ from agent_browser.ports import Egress
 from agent_browser.profiles import Profiles, confine
 from agent_browser.proxy import FilteringProxy
 from agent_browser.resolve import Resolver, resolve_host
-from agent_browser.session import Held, Reserved, Session
+from agent_browser.session import Held, Session
 from agent_browser.settings import BrowserSettings, profile_dir
 from agent_browser.tabs import Tab, Tabs
 
@@ -47,9 +46,6 @@ class BrowserPool:
         self.allow, self.egress = allow, egress
         self.profiles = profiles or Profiles()
         self.driver = Driver(self._lost)
-        self.on_lost: list[Callable[[], None]] = []  # told when the driver went away
-        # Agents whose profile a person holds: `login.py` adds and removes them.
-        self.reserved: set[str] = set()
         # Browsers a person drives in a Live View, until when by `clock` (`live.py`).
         self.held: dict[str, float] = {}
         self._sessions: dict[str, asyncio.Future[Session]] = {}
@@ -62,8 +58,6 @@ class BrowserPool:
     async def session(self, agent_id: str, *, person: bool = False) -> Session:
         """The browser, started now if it is not up; taken before the first await, so two
         turns that ask at once wait for one. Only a `person` has one that is held."""
-        if agent_id in self.reserved:
-            raise Reserved(agent_id)
         if not person and self.is_held(agent_id):
             raise Held(agent_id)
         task = self._sessions.get(agent_id)
@@ -196,5 +190,3 @@ class BrowserPool:
         """The driver went away: every browser it started is forgotten."""
         for session in filter(None, map(self.running, list(self._sessions))):
             self._closed(session)
-        for told in self.on_lost:
-            told()

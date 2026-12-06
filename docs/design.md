@@ -559,7 +559,7 @@ Những lựa chọn dưới đây đều đi từ cùng một câu hỏi: trang
 - **Tab thuộc về cuộc trò chuyện.** Hai cuộc cùng dùng một agent không giẫm lên tab của nhau,
   và một thao tác chỉ chạm vào tab của lời gọi `browser_*` gần nhất trong chính cuộc đó.
 
-Từng tool, cửa sổ đăng nhập, tải tệp về, từng lời từ chối và các giới hạn đã biết ở
+Từng tool, Live View, tải tệp về, từng lời từ chối và các giới hạn đã biết ở
 [tools.md](tools.md#trình-duyệt).
 
 ## Canvas

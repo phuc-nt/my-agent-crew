@@ -642,12 +642,9 @@ GET    /api/agents/{id}/browser               → {"mode", "enabled", "installed
                                                   "idle_seconds", "tabs": [{"id", "label",
                                                   "conversation_id", "host", "title",
                                                   "idle_seconds", "busy"}],
-                                                  "login": {"open", "until", "available", "why"},
                                                   "logins": null | [{"host", "until"}],
                                                   "logins_more"}
 POST   /api/agents/{id}/browser/stop          → {"stopped": true|false}
-POST   /api/agents/{id}/browser/login         ← {"url"} (không bắt buộc) → {"open": true, "until"}
-POST   /api/agents/{id}/browser/login/done    → {"closed": true|false}
 DELETE /api/agents/{id}/browser/tabs/{tab_id} → {"closed": tab_id}; 404 khi tab không còn
 ```
 
@@ -667,29 +664,16 @@ duyệt, và chính lượt đang chạy mở lại được. Lúc server dừng
 không lời gọi nào đến sau đó mở lại được: một lượt chưa kịp kết thúc nhận lỗi không khởi động
 được trình duyệt, và không tiến trình Chromium nào ở lại sau server.
 
-**Cửa sổ đăng nhập.** Agent không gõ vào ô mật khẩu, nên người đăng nhập hộ nó.
-`POST …/browser/login` dừng trình duyệt của agent (các tab của nó đóng, đăng nhập còn nguyên)
-rồi mở một Chromium có cửa sổ trên chính hồ sơ ấy. Cửa sổ hiện trên màn hình của máy chạy đội,
-không trên thiết bị đang xem web. Nó ra mạng qua một proxy riêng với cùng rào địa chỉ công khai,
-nên không tới được nơi nào trình duyệt của agent không tới được, và không giữ tệp nào trang gửi
-về. `url`, nếu có, được xét như địa chỉ của `browser_navigate` (bị từ chối thì là 422) rồi được
-mở mà không chờ trang tải xong. Trong lúc cửa sổ mở, mọi lời gọi `browser_*` của agent nhận một
-câu nói chủ đang đăng nhập và dặn gọi lại `browser_navigate` khi cửa sổ đã đóng. Cửa sổ đóng khi
-người bấm Xong (`…/login/done`), khi người đóng trang cuối cùng hay thoát trình duyệt, sau 15
-phút, khi `stop`, khi agent bị gỡ hay về `off`, và khi server dừng. Lời gọi kế tiếp của agent
-khởi động trình duyệt của nó, đăng nhập như cửa sổ để lại. Xin mở lần nữa khi cửa sổ đang mở thì
-nhận lại đúng cửa sổ ấy, hạn không dài thêm. Cửa sổ không mở được thì là 409 kèm lý do: agent
-không có trình duyệt, server không chạy trong phiên màn hình nào đang mở, màn hình đang khoá,
-agent đang dùng trình duyệt cho một lời gọi (hay trình duyệt đang khởi động cho một lời gọi),
-server đang dừng, agent vừa được sửa, hoặc trình duyệt không mở được cửa sổ (kèm dòng đầu của lời
-lỗi). Agent lạ là 404. Khối `login` của `GET` nói cửa sổ đang mở tới lúc nào (`until`), hoặc có
-mở được không (`available`) và vì sao không (`why`: `off`, `no_console`, `locked`, `busy`).
+**Đăng nhập hộ agent.** Agent không gõ vào ô mật khẩu, nên người đăng nhập hộ nó qua Live View
+của chính trình duyệt ấy (nút "Mở Live View" trên thẻ trình duyệt, xem
+[Live View](#hồ-sơ-đặt-tên-live-view-và-gọi-từ-xa)): đăng nhập nằm lại trong hồ sơ của agent, và
+lời gọi kế tiếp của agent dùng nó.
 
 **Nơi có thể còn đăng nhập.** `logins` của `GET` đoán trình duyệt của agent còn đăng nhập ở host
 nào, từ cookie trong hồ sơ. Một cookie được tính khi không script nào trên trang đọc được nó
 (`httpOnly`), nó còn hạn sau khi trình duyệt đóng, và nó không được gửi kèm sang site khác (không
 phải `SameSite=None`). Của một cookie chỉ host và lúc hết hạn được lấy, không bao giờ tên hay giá
-trị. Trình duyệt hay cửa sổ đang chạy thì được hỏi thẳng; không thì server đọc
+trị. Trình duyệt đang chạy thì được hỏi thẳng; không thì server đọc
 `<home>/browser/<id agent>/crew-logins.json` (chế độ 600), tệp được ghi lại mỗi lần một trình
 duyệt trên hồ sơ ấy đóng. Agent có `browser_hosts` được kể từng dòng của danh sách theo thứ tự
 trong tệp, `until` là `null` ở dòng không có cookie nào được tính. Agent không có danh sách được
@@ -710,9 +694,8 @@ thế cho cả khách chưa đăng nhập.
   [agents.md](agents.md#trình-sửa-trên-web).
 - **Trang agent.** Thẻ **Trình duyệt** cho thấy trình duyệt đang dừng hay chạy và từng tab (nhãn,
   tiêu đề, host, hội thoại, đang bận hay rảnh), với nút "Dừng trình duyệt" và "Đóng tab". Thẻ tự
-  đọc lại mỗi 5 giây khi đang hiện. Thẻ có nút "Mở cửa sổ đăng nhập" kèm ô địa chỉ không bắt
-  buộc; khi cửa sổ đang mở, thẻ nói nó tự đóng lúc nào và có nút "Xong". Khi không mở được, thẻ
-  thay nút bằng câu nói vì sao. Dưới đó là danh sách "Có thể đang đăng nhập ở" từ `logins`, mỗi
+  đọc lại mỗi 5 giây khi đang hiện. Thẻ có liên kết "Mở Live View" để người tự thao tác
+  trong trình duyệt ấy, ví dụ đăng nhập hộ agent. Dưới đó là danh sách "Có thể đang đăng nhập ở" từ `logins`, mỗi
   host kèm ngày hết hạn, với một dòng nhắc đó chỉ là dấu hiệu. Chi tiết ở
   [agents.md](agents.md#trình-sửa-trên-web).
 - **Công cụ.** Tám dòng `browser_*` mang nhãn "đi kèm trình duyệt"; ô của agent không giữ tool
@@ -726,8 +709,7 @@ thế cho cả khách chưa đăng nhập.
   để lại gì trên dòng.
 - **Server của bản trước.** Web đọc bundle mới trước lần khởi động lại; server chưa biết trình
   duyệt không trả khoá `browser`, và web khi đó không vẽ mục, thẻ hay nhãn nào ở trên. Server
-  chưa có cửa sổ đăng nhập không trả `login` hay `logins`, và thẻ trên trang agent khi đó không
-  vẽ hai phần ấy.
+  chưa có danh sách ấy không trả `logins`, và thẻ trên trang agent khi đó không vẽ nó.
 
 **Giới hạn đã biết.**
 

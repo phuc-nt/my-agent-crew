@@ -113,9 +113,8 @@
   }
 }
 
-/* ── Signing in, and where the browser may still be signed in ───────────── */
-/* Each part under what runs is set off by a line, as each tab is. */
-.browser-login,
+/* ── Where the browser may still be signed in ───────────────────────────── */
+/* Set off from what runs by a line, as each tab is. */
 .browser-signed-in {
   margin: var(--space-3) 0 0;
   padding-top: var(--space-3);
@@ -123,13 +122,8 @@
   font-size: var(--text-sm);
 }
 
-.browser-login > p,
 .browser-signed-in > p {
   margin: 0;
-}
-
-.browser-login .field {
-  margin-bottom: 0;
 }
 
 /* The hosts wrap as words do, and one too long for the card breaks inside its own chip. */

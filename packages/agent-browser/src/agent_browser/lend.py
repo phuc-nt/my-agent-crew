@@ -8,9 +8,8 @@ from typing import TYPE_CHECKING
 
 from agent_browser.fence import first_line
 from agent_browser.profiles import Busy, claim
-from agent_browser.session import Held, Reserved, Session
+from agent_browser.session import Held, Session
 from agent_browser.texts import browser as t
-from agent_browser.texts import common as c
 from agent_browser.texts import live as v
 from agent_browser.tool import ToolError
 
@@ -23,8 +22,6 @@ async def started(kit: Kit, key: str) -> Session:
     pool = kit.pool
     try:
         session = await pool.session(key)
-    except Reserved as exc:  # a person is signing in on the agent's profile
-        raise ToolError(c.LOGIN_OPEN) from exc
     except Held as exc:  # a person drives it in a Live View
         raise ToolError(v.HELD) from exc
     except Exception as exc:  # noqa: BLE001 - whatever kept it from starting

@@ -7104,9 +7104,8 @@ gói không được trùng với tệp nào trong `tests/`.
     của đội, thứ trình duyệt đã ghi được giữ còn thiết lập của đội được ghi đè lên, tệp thiết lập
     không đọc được thì được thay, tệp đã đúng thì không ghi lại; driver không khởi động được thì
     không bị giữ và lần sau khởi động cái khác; driver biến mất kéo theo các trình duyệt của nó và
-    lời gọi sau bắt đầu lại từ đầu; trình duyệt của agent khởi động không ai thấy với trang một cỡ,
-    còn cửa sổ đăng nhập khởi động có giao diện, cỡ do người kéo, sau proxy và với cùng các công
-    tắc, thiết lập như trình duyệt của agent; tệp trang gửi về chỉ được giữ khi có một thư mục dành
+    lời gọi sau bắt đầu lại từ đầu; trình duyệt của agent khởi động không ai thấy với trang một cỡ;
+    tệp trang gửi về chỉ được giữ khi có một thư mục dành
     cho nó; lần khởi động mà driver không bao giờ trả lời bị bỏ sau một lúc, không giữ chỗ, và lời
     gọi sau khởi động cái mới; trình duyệt không trả lời lệnh đóng chỉ được chờ một lúc, còn trình
     duyệt đã biến mất thì được đóng không một lời).
@@ -7340,9 +7339,7 @@ gói không được trùng với tệp nào trong `tests/`.
     agent thêm vào hay dựng lại lúc server đang chạy dùng cùng một pool; lời gọi đến sau khi server
     đã dừng không khởi động trình duyệt nào và nhận đúng câu báo không khởi động được; bảng tool
     của đội đánh dấu `with_browser` cho đúng tám tool, và chỉ `browser_navigate`, `browser_act`,
-    `browser_download` cần duyệt; trạng thái kể thêm `login` (chưa có cửa sổ đăng nhập nào mở và mở
-    được ngay, còn agent không có trình duyệt thì không mở được với lý do `off`) cùng `logins`,
-    `logins_more` (chưa trình duyệt nào đóng trên hồ sơ thì chưa biết gì; sau khi một trình duyệt
+    `browser_download` cần duyệt; trạng thái kể thêm `logins`, `logins_more` (chưa trình duyệt nào đóng trên hồ sơ thì chưa biết gì; sau khi một trình duyệt
     đóng hay đang chạy mà chưa đăng nhập đâu thì là danh sách rỗng); dòng đầu của
     `browser_screenshot` nêu một đường dẫn mà `GET /api/agents/{id}/files` trả về như một ảnh, cả
     khi dòng ấy đã bị rút thành bản xem trước của step).
@@ -7354,43 +7351,11 @@ gói không được trùng với tệp nào trong `tests/`.
     được nói ngay là agent đã bị gỡ; lời gọi mà người bấm dừng trình duyệt của nó đúng lúc trình
     duyệt đang khởi động được nói ngay như vậy, và lời gọi kế tiếp của cùng lượt khởi động lại; lời
     gọi đến lúc trình duyệt của agent bị gỡ còn đang đóng thì bị từ chối ngay).
-- **cửa sổ đăng nhập, và nơi trình duyệt có thể còn đăng nhập**:
-  - pytest: `tests/test_browser_login.py` (để mặc định, cửa sổ là một cửa sổ người thấy trên chính
-    màn hình của máy; cửa sổ dùng hồ sơ của agent và trong lúc ấy agent không có trình duyệt;
-    trình duyệt nhàn rỗi của agent bị dừng trước và các đăng nhập còn nguyên; không cửa sổ nào mở
-    dưới một lời gọi, trong lúc trình duyệt đang khởi động cho một lời gọi, hay giữa lúc trình
-    duyệt lên và lúc lời gọi giữ nó; nơi không ai thấy được thì không thử mở; hai lần xin cùng lúc
-    mở một cửa sổ, lần xin sau được trao cửa sổ ấy như nó đang là; cửa sổ không ai đóng tự đóng
-    sau một lúc; người đóng trang cuối thì với đội cửa sổ cũng đã đóng; người thoát trình duyệt
-    thì cửa sổ kết thúc và điều nó giữ được ghi lại, trình duyệt thôi trả lời thì điều nó được
-    thấy giữ lần cuối được ghi; cửa sổ không mở được để lại trình duyệt cho agent, trình duyệt đã
-    lên mà không thành cửa sổ được thì bị đóng lại; yêu cầu bỏ chờ giữa chừng vẫn để lại một cửa
-    sổ đội biết; địa chỉ đầu được kiểm như một lời gọi của agent, và cửa sổ là của người trước khi
-    địa chỉ ấy trả lời; agent rời đội trong lúc tra địa chỉ thì không được cửa sổ nào; lệnh đóng
-    dành cho cửa sổ đã mất để nguyên cửa sổ đang mở; cửa sổ không tới được nơi nào trình duyệt của
-    agent không tới; đóng tất cả là đóng cả cửa sổ còn đang mở dở; lời gọi của agent được nói là
-    có người đang đăng nhập, và sau đó đọc được trang đã đăng nhập; lời gọi đã bỏ trình duyệt không
-    cản cửa sổ nào về sau; server đang tắt thì không mở cửa sổ nào; driver mất thì với đội cửa sổ
-    đóng ngay, và không bị hỏi gì khi đóng; cửa sổ không bao giờ trả lời lệnh đóng vẫn trả trình
-    duyệt lại cho agent).
-  - pytest: `tests/test_browser_login_routes.py` (mở cửa sổ trả thời điểm nó tự đóng, giờ UTC tới
-    từng giây, mở lại thì nhận đúng cửa sổ ấy, và người nói xong thì đóng; agent chỉ đọc cũng có
-    hồ sơ để đăng nhập; cửa sổ mở ở địa chỉ được gửi, không có thì mở trang trống; nơi không ai
-    thấy được thì không mở và nói lý do; không mở dưới lời gọi của agent, và màn hình khoá được nói
-    trước; agent không có trình duyệt, hay máy không có trình duyệt để khởi động, thì không có hồ
-    sơ để đăng nhập; agent không có trong đội là 404; agent rời đội trong lúc tra địa chỉ thì không
-    được cửa sổ; địa chỉ mà trình duyệt nào của đội cũng không tới là 422; trình duyệt không chịu
-    hiện cửa sổ được kể bằng chính những chữ đầu của nó; server đang tắt thì không mở và nói vậy;
-    dừng trình duyệt, đưa agent về `off` hay gỡ agent thì cửa sổ bị đóng; server tắt thì đóng cửa
-    sổ lúc nó còn nói được nó giữ gì; trong lúc cửa sổ mở lời gọi của agent được nói là có người
-    đang đăng nhập; cửa sổ tự đóng không một lời được kể là đã đóng và agent duyệt tiếp; nơi trình
-    duyệt có thể còn đăng nhập được kể bằng host và thời điểm, không gì hơn; host danh sách dài bỏ
-    ra được kể bằng một con số; agent có danh sách host riêng được kể từng host, đã đăng nhập hay
-    chưa).
-  - pytest: `tests/test_browser_console.py` (ba trạng thái màn hình web dựa vào; cửa sổ chỉ hiện
-    trong phiên đang ở trước màn hình và khi màn hình không khoá; hệ không chịu nói thì không thử
-    mở cửa sổ; ngoài macOS thì `DISPLAY` hay `WAYLAND_DISPLAY` trong môi trường là có màn hình;
-    phiên của chính máy Mac được đọc mà không xin quyền gì).
+- **nơi trình duyệt có thể còn đăng nhập**:
+  - pytest: `tests/test_browser_logins_told.py` (trạng thái kể nơi trình duyệt có thể còn đăng
+    nhập bằng host và thời điểm, không gì hơn, cả khi trình duyệt đang chạy lẫn sau khi nó đóng;
+    host danh sách dài bỏ ra được kể bằng một con số; agent có danh sách host riêng được kể từng
+    host, đã đăng nhập hay chưa).
   - pytest: `tests/test_browser_logins.py` (một cookie được tính khi không script nào đọc được nó,
     nó sống lâu hơn trình duyệt và không đi theo sang site khác; mỗi host được giữ một lần, viết
     thường, với thời điểm muộn nhất mà một cookie của nó hết hạn; của cookie chỉ lấy host và thời
@@ -7447,8 +7412,8 @@ gói không được trùng với tệp nào trong `tests/`.
     chạy thì không có thẻ, còn agent đã về Tắt mà trình duyệt còn chạy thì vẫn có thẻ để dừng;
     dòng trạng thái theo thứ tự đang chạy, máy tắt, chưa cài, chưa chạy; tab theo thứ tự của
     server, mỗi tab kể nhãn, tiêu đề, host, cuộc trò chuyện hay việc theo lịch, đang dùng hay rảnh;
-    đóng tab và dừng làm ngay rồi đọc lại, và khi không còn gì để dừng hay đóng thì nút duy nhất
-    là nút mở cửa sổ đăng nhập; trong lúc một yêu cầu đang đi mọi nút chờ; tab đã mất được nêu
+    đóng tab và dừng làm ngay rồi đọc lại, và khi không còn gì để dừng hay đóng thì thẻ không còn
+    nút nào, chỉ liên kết Live View; trong lúc một yêu cầu đang đi mọi nút chờ; tab đã mất được nêu
     bằng câu của server; câu trả lời tới lệch thứ tự không ghi đè cái mới hơn; lần đọc hỏng giữ
     điều đang hiện và nói vậy; đọc lại mỗi 5 giây, cả với agent chưa có thẻ, trang bị che thì thôi
     và đọc ngay khi được xem lại; lần lưu đổi mức thì đọc lại ngay; server chưa có route thì không
@@ -7456,21 +7421,7 @@ gói không được trùng với tệp nào trong `tests/`.
   - Playwright: `web/e2e/browser.spec.ts` (các tab được liệt kê; "Đóng tab" gửi `DELETE` tới đúng
     tab và "Dừng trình duyệt" gửi `POST …/browser/stop`; ở 390px mục và thẻ nằm trong trang, mọi
     nút đủ lớn cho ngón tay).
-- **web: cửa sổ đăng nhập và các host còn đăng nhập, trên thẻ trình duyệt**:
-  - vitest: `web/src/components/agent-editor/browser-card-login.test.tsx` (thẻ mời mở cửa sổ ở nơi
-    mở được, với ô địa chỉ không bắt buộc, nút, và câu nói việc mở làm gì; cửa sổ đang mở được kể
-    kèm giờ nó tự đóng theo đồng hồ người xem, hay không kèm giờ khi server không nêu, cùng nút
-    "Xong"; trong lúc ấy dòng trạng thái nói agent không dùng được trình duyệt, còn trình duyệt
-    đang chạy cạnh cửa sổ vẫn được kể trước và dừng được; màn hình không có phiên, màn hình khoá
-    hay một lời gọi đang chạy thì không có ô, không có nút, chỉ một câu nói điều đang cản, chữ lạ
-    đọc là chưa mở được lúc này; máy không cho agent trình duyệt, agent ở Tắt, hay server không
-    nói gì về cửa sổ thì không có gì về cửa sổ và thẻ như trước; lần mở gửi địa chỉ đã bỏ khoảng
-    trắng hai đầu, hay thân rỗng khi không gõ gì, rồi đọc lại, và ô được xoá khi cửa sổ mở; mở thì
-    trình duyệt của agent dừng và tab đi khỏi thẻ; 422 và 409 hiện đúng câu của server như một lời
-    cảnh báo và giữ điều đã gõ, kể cả qua lần màn hình khoá rồi mở lại; "Xong" đóng cửa sổ, đọc lại
-    và nút mở trở về, cửa sổ đã tự đóng trước khi bấm thì không nói gì; mọi nút của thẻ chờ từ lúc
-    bấm mở, đóng, dừng hay đóng tab cho tới khi lần đọc sau đó về; cửa sổ tự đóng hay được mở từ
-    trang khác hiện ra ở lần đọc kế tiếp, không cần yêu cầu riêng).
+- **web: các host còn đăng nhập, trên thẻ trình duyệt**:
   - vitest: `web/src/components/agent-editor/browser-card-signed-in.test.tsx` (agent có danh sách
     host riêng thấy mọi host theo thứ tự trong tệp, bao nhiêu cũng vậy, kèm ngày đăng nhập hết hạn
     theo lịch người xem, host không giữ đăng nhập nào thì mờ đi, dưới một câu nói các ngày ấy đọc
@@ -7482,26 +7433,18 @@ gói không được trùng với tệp nào trong `tests/`.
     không nêu số; trình duyệt đã đóng trên hồ sơ mà không giữ đăng nhập nào, hay mọi đăng nhập đã
     hết hạn, thì có một câu, còn hồ sơ chưa trình duyệt nào đóng trên đó, máy không cho agent trình
     duyệt hay server không kể host thì không vẽ gì; các host đổi theo lần đọc kế tiếp mà không đọc
-    to, và hiện cả cạnh trình duyệt đang chạy lẫn dưới cửa sổ đang mở),
+    to, và hiện cả dưới các tab của trình duyệt đang chạy),
     `web/src/lib/relative-time.test.ts` (`calendarDate`: ngày/tháng/năm theo múi giờ người xem;
     chuỗi không đọc được thì trả lại nguyên).
-  - vitest: `web/src/test/fake-browser-login.test.ts` (server giả của test và của Playwright trả
-    lời về cửa sổ như server thật: mở mười lăm phút, giờ UTC tới từng giây, mở lại thì trả đúng
-    cửa sổ ấy, dừng trình duyệt của agent khi mở, không mở dưới lời gọi đang chạy, nói màn hình
-    trước lời gọi, nói agent không có trình duyệt trước khi xét địa chỉ và từ chối địa chỉ sai
-    trước khi xét cửa sổ hay màn hình, tự đóng khi tới giờ, đóng theo lần dừng hay lần lưu về
-    `off`, mỗi agent một cửa sổ; kể host như server thật, tối đa năm mươi tên cùng con
-    số phần còn lại, agent có danh sách riêng thì không bỏ host nào; server có trình duyệt mà chưa
-    có cửa sổ đăng nhập thì không có hai khoá, không có hai route và chỉ có sáu tool).
-  - Playwright: `web/e2e/browser-sign-in.spec.ts` (màn hình khoá thì thẻ không có cách mở và nói
-    vì sao, mở khoá thì lần đọc kế tiếp có; cửa sổ mở ở địa chỉ đã gõ, nói giờ tự đóng, và đóng
-    bằng một lần bấm; không gõ địa chỉ thì yêu cầu không mang địa chỉ nào; địa chỉ bị từ chối hiện
-    bằng câu của server và ở lại trong ô; host của danh sách riêng hiện từng host với ngày hết hạn
-    hay là không giữ gì; agent không có danh sách thấy tám host rồi phần còn lại sau một lần bấm;
-    trình duyệt không giữ đăng nhập nào nói vậy trong một câu, hồ sơ chưa trình duyệt nào đóng thì
-    không nói gì; server chưa có cửa sổ đăng nhập thì thẻ như trước; ở 390px ô, nút và danh sách
-    host nằm trong trang, mọi nút đủ lớn cho ngón tay, và cửa sổ đang mở hay điều đang cản xuống
-    dòng trong trang).
+  - vitest: `web/src/test/fake-browser-logins.test.ts` (server giả của test và của Playwright kể
+    host như server thật, tối đa năm mươi tên cùng con số phần còn lại, agent có danh sách riêng
+    thì không bỏ host nào; server có trình duyệt mà chưa có danh sách đăng nhập thì không có hai
+    khoá và chỉ có sáu tool).
+  - Playwright: `web/e2e/browser-signed-in.spec.ts` (host của danh sách riêng hiện từng host với
+    ngày hết hạn hay là không giữ gì; agent không có danh sách thấy tám host rồi phần còn lại sau
+    một lần bấm; trình duyệt không giữ đăng nhập nào nói vậy trong một câu, hồ sơ chưa trình duyệt
+    nào đóng thì không nói gì; server chưa có danh sách đăng nhập thì thẻ như trước; ở 390px danh
+    sách host, kể cả host dài, nằm trong trang và mọi nút đủ lớn cho ngón tay).
 - **web: bảng công cụ**:
   - vitest: `web/src/components/tools-matrix-browser.test.tsx` (tám dòng mang nhãn "đi kèm trình
     duyệt"; `browser_navigate`, `browser_act`, `browser_download` hỏi khi cuộc trò chuyện không
@@ -7541,12 +7484,11 @@ gói không được trùng với tệp nào trong `tests/`.
     sau khi trang đã đọc máy thì được kể, cả hai không cần tải lại; trạng thái của máy tới được
     trình sửa từ lần đọc Kết nối đã có, chỉ hỏi một lần; thẻ của trang agent mở đúng cuộc trò chuyện
     của một tab; lần lưu về Tắt dừng trình duyệt và thẻ đi mất; ảnh nhỏ được hỏi ở agent của cuộc
-    trò chuyện hay agent đã chạy; cửa sổ đăng nhập mở ở địa chỉ đã gõ rồi đóng khi người bấm xong,
-    và trình sửa không có gì để lưu; thẻ của agent có danh sách host riêng hiện mọi host trong
+    trò chuyện hay agent đã chạy; thẻ của agent có danh sách host riêng hiện mọi host trong
     danh sách, theo tệp của agent chứ không theo điều đang gõ trong form; bảng công cụ có tám dòng
     mang nhãn trình duyệt; trên server bản trước không có thẻ ở Kết nối, không có mục và thẻ ở
     agent, không có dòng, nhãn hay chú thích ở bảng công cụ; trên server có trình duyệt mà chưa có
-    cửa sổ đăng nhập, thẻ của agent như trước, không ô, không host, và bảng công cụ có sáu tool),
+    danh sách đăng nhập, thẻ của agent như trước, không host, và bảng công cụ có sáu tool),
     `web/src/components/agent-editor/editor-on-older-server.test.tsx` (server không trả `browser`
     thì trình sửa không có mục, không có thẻ, không có dòng dưới danh sách công cụ, và lần lưu thứ
     khác không gửi khoá nào của trình duyệt).
@@ -7555,8 +7497,8 @@ gói không được trùng với tệp nào trong `tests/`.
   - vitest: `web/src/test/fake-browser.test.ts`, `web/src/test/schedule-contract.test.ts` (server
     giả của test và của Playwright trả lời như server thật: tab mới dùng đứng trước, tab đã mất là
     404 bằng câu của server, mã tab không phải số là 422, `browser: true` trần bị từ chối, host sai
-    bị từ chối; trạng thái mang `login`, `logins`, `logins_more`; agent không có trong đội là 404
-    trên cả năm route, `GET` tới hai route của cửa sổ là 405; tám tool, ba tool hỏi, mức đọc giữ
+    bị từ chối; trạng thái mang `logins`, `logins_more`; agent không có trong đội là 404
+    trên cả ba route, route của cửa sổ đăng nhập cũ không còn; tám tool, ba tool hỏi, mức đọc giữ
     sáu tool).
 
 - **hồ sơ đặt tên**:

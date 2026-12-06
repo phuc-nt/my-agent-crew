@@ -39,10 +39,8 @@ dưới không áp dụng, và việc cần bấm thì báo lại cho chủ.
 ## Chỗ phải dừng
 
 - **Đăng nhập, mã xác thực, CAPTCHA, số thẻ**: trình duyệt không gõ vào các ô này, và không
-  có cách nào khác. Kết thúc lượt bằng một câu nói rõ trang nào đang cần gì; chủ sẽ mở cửa sổ
-  đăng nhập trên trang của agent ở web rồi tự làm.
-- Tool trả lời rằng chủ đang mở cửa sổ đăng nhập: chờ chủ xong rồi gọi lại
-  `browser_navigate`. Các tab cũ không còn.
+  có cách nào khác. Kết thúc lượt bằng một câu nói rõ trang nào đang cần gì; chủ sẽ mở Live View
+  trên trang của agent ở web rồi tự làm.
 - **Mua, thanh toán, đặt hàng, gửi, xoá, xác nhận**: lời gọi sẽ dừng để hỏi chủ. Trước khi
   gọi, nói rõ sẽ bấm gì và hệ quả là gì. Chủ từ chối thì dừng, không tìm nút khác dẫn tới
   cùng việc đó.

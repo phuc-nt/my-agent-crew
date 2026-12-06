@@ -130,33 +130,10 @@ describe("the browser on an agent's page", () => {
     expect(asked("/agents/coach/browser/stop", "POST")).toBe(0);
   });
 
-  it("opens the sign-in window on the address typed, and closes it when the person is done, saving nothing of the agent", async () => {
-    open("#/manage/crew/coach");
-    const card = within(await screen.findByTestId("browser-card"));
-    await userEvent.type(await card.findByRole("textbox", { name: vi.browser.login.address }), "https://shop.example/login");
-
-    await userEvent.click(card.getByRole("button", { name: vi.browser.login.start }));
-
-    expect(await card.findByTestId("browser-login-open")).toHaveTextContent("Cửa sổ đăng nhập đang mở trên màn hình của máy chạy đội.");
-    expect(screen.getByTestId("browser-state").textContent).toBe(vi.browser.card.loginOpen);
-    expect(backend.requests.filter((r) => r.path === "/agents/coach/browser/login").map((r) => r.body)).toEqual([{ url: "https://shop.example/login" }]);
-    expect(backend.browser.login.window("coach")).toBeDefined();
-    // The address is the window's, not the agent's: the form has nothing to save.
-    expect(screen.getByText(vi.editor.clean)).toBeInTheDocument();
-
-    await userEvent.click(card.getByRole("button", { name: vi.browser.login.done }));
-
-    expect(await card.findByRole("button", { name: vi.browser.login.start })).toBeEnabled();
-    expect(asked("/agents/coach/browser/login/done", "POST")).toBe(1);
-    expect(backend.browser.login.window("coach")).toBeUndefined();
-    expect(screen.getByTestId("browser-state")).toHaveTextContent(vi.browser.card.stopped);
-    expect(backend.requests.filter((r) => r.method === "PATCH")).toEqual([]);
-  });
-
   it("shows every host of the agent's own list on its card, however many", async () => {
     const hosts = Array.from({ length: 9 }, (_, at) => `h${at + 1}.example`);
     backend.agents = [fakeAgent, coach({ browser_hosts: hosts })];
-    backend.browser.login.signedIn("coach", { "h2.example": FAR });
+    backend.browser.logins.signedIn("coach", { "h2.example": FAR });
     open("#/manage/crew/coach");
 
     const list = await screen.findByRole("list", { name: vi.browser.signedIn.label });
@@ -167,7 +144,7 @@ describe("the browser on an agent's page", () => {
 
   it("goes by the list the agent's file has, not by one being typed into the form", async () => {
     backend.agents = [fakeAgent, coach({ browser_hosts: [] })];
-    backend.browser.login.signedIn("coach", Object.fromEntries(Array.from({ length: 9 }, (_, at) => [`h${at + 1}.example`, FAR])));
+    backend.browser.logins.signedIn("coach", Object.fromEntries(Array.from({ length: 9 }, (_, at) => [`h${at + 1}.example`, FAR])));
     open("#/manage/crew/coach");
     const list = await screen.findByRole("list", { name: vi.browser.signedIn.label });
     expect(within(list).getAllByRole("listitem")).toHaveLength(8);
@@ -248,13 +225,13 @@ describe("a browser call waiting on the approvals page", () => {
   });
 });
 
-describe("the app on a server that has the browser and not yet the sign-in window", () => {
+describe("the app on a server that has the browser and not yet the list of its sign-ins", () => {
   beforeEach(() => {
-    backend.browser.login.old = true;
-    backend.browser.login.signedIn("coach", { "shop.example": FAR });
+    backend.browser.logins.old = true;
+    backend.browser.logins.signedIn("coach", { "shop.example": FAR });
   });
 
-  it("has the agent's card as it was: what runs, with no window to open and no host said", async () => {
+  it("has the agent's card as it was: what runs, with no host said", async () => {
     backend.browser.start("coach", [browserTab()]);
     open("#/manage/crew/coach");
 

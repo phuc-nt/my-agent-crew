@@ -1,10 +1,9 @@
-"""How a Chromium of the crew is started and closed, whoever does it: an agent's own, which
-nobody sees (`pool.py`), and the window a person signs in through (`login.py`).
+"""How a Chromium of the crew is started and closed: one a profile, which nobody sees
+(`pool.py`); a person watches it only through a Live View (`live.py`).
 
-Either one runs on the agent's profile and behind a proxy that refuses private addresses
-(`proxy.py`). The switches and the preferences below are what keeps anything from leaving it
-beside that proxy, and keep the browser from running errands of its own, so they are given
-to both."""
+It runs on its profile and behind a proxy that refuses private addresses (`proxy.py`). The
+switches and the preferences below are what keeps anything from leaving it beside that proxy,
+and keep the browser from running errands of its own."""
 
 from __future__ import annotations
 
@@ -145,27 +144,25 @@ async def launch(
     channel: str,
     proxy: dict[str, str],
     *,
-    headed: bool = False,
     downloads: Path | None = None,
 ) -> Any:
     """A Chromium on `profile` whose every request goes to `proxy`.
 
-    `headed` opens it as a window on the screen, sized by whoever uses it. A file a page
-    sends is kept only where `downloads` names a folder for it; without one the browser
-    drops every file it is sent.
+    A file a page sends is kept only where `downloads` names a folder for it; without one the
+    browser drops every file it is sent.
 
     On macOS it keeps Chromium's own sandbox, which the driver would switch off: a page that
     breaks out of its renderer is still not the server's user. Elsewhere that sandbox needs a
     set-up the crew cannot count on, so it stays as the driver leaves it."""
     await asyncio.to_thread(prepare, profile)
-    own: dict[str, Any] = {"no_viewport": True} if headed else {"viewport": VIEWPORT}
+    own: dict[str, Any] = {"viewport": VIEWPORT}
     if downloads is not None:
         own["downloads_path"] = str(downloads)
     try:
         async with asyncio.timeout(LAUNCH_SECONDS):
             context = await driver.chromium.launch_persistent_context(
                 str(profile),
-                headless=not headed,
+                headless=True,
                 channel=channel,
                 proxy=proxy,
                 accept_downloads=downloads is not None,

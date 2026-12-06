@@ -4,7 +4,7 @@ calls', their answers and their refusals, with the paths a platform calls."""
 from __future__ import annotations
 
 import pytest
-from agent_browser.live import InUse, NotLive
+from agent_browser.live import NotLive
 from agent_browser.web import Door, app
 from starlette.testclient import TestClient
 
@@ -20,8 +20,6 @@ class FakeLive:
         return [{"profile": "bank", "agent": "coach", "until": 5}] if self.live else []
 
     async def start(self, name: str, url: str | None) -> int:
-        if name == "busy":
-            raise InUse(name)
         if url == "bad":
             raise ValueError("not an address")
         self.live = True
@@ -116,7 +114,6 @@ def test_a_live_view_is_refused_in_words_a_page_can_show(made):
     client, _, _ = made
 
     assert client.post("/api/browser/profiles/ghost/live").json()["error"] == "NoSuchProfile"
-    assert client.post("/api/browser/profiles/busy/live").status_code == 409
     bad = client.post(PROFILE, json={"url": "bad"})
     assert bad.status_code == 400 and bad.json()["message"] == "not an address"
     assert client.post(PROFILE, content=b"[1]").status_code == 400

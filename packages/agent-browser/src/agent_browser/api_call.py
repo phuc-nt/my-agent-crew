@@ -132,8 +132,6 @@ async def without_browser(kit: Kit, recipe: Recipe, values: dict[str, str], box:
     pool = kit.pool
     if lock.locked() or pool.running(kit.agent_id) is not None or not box.filled:
         raise ApiFailed(r.API_BROWSER_UP)
-    if kit.agent_id in pool.reserved:
-        raise ApiFailed(r.API_BROWSER_UP)
     proxy = FilteringProxy(pool.resolver, pool.allow, pool.egress)
     await proxy.start()
     way = proxy.launch_option

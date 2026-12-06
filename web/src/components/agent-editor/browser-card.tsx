@@ -2,7 +2,6 @@ import { useId } from "react";
 import type { AgentBrowser, BrowserMode, BrowserTab } from "../../api/types";
 import { type AgentBrowserController, useAgentBrowser } from "../../hooks/use-agent-browser";
 import { vi } from "../../i18n/vi";
-import { BrowserLogin } from "./browser-login";
 import { BrowserSignedIn } from "./browser-signed-in";
 
 interface Props {
@@ -16,12 +15,10 @@ interface Props {
 }
 
 /** Where the browser stands, in one line. What runs is said first: a browser left up by a
- * setting since changed is still there to be stopped. A window a person signs in through
- * holds the profile, so the agent has no browser to start while it is open. */
+ * setting since changed is still there to be stopped. */
 function stateLine(browser: AgentBrowser): string {
   const t = vi.browser.card;
   if (browser.running) return t.running(browser.tabs.length);
-  if (browser.login?.open) return t.loginOpen;
   if (!browser.enabled) return t.machineOff;
   if (!browser.installed) return t.notInstalled;
   return t.stopped;
@@ -156,7 +153,6 @@ export function BrowserCard({ agentId, savedMode, savedHosts, onOpenConversation
           </span>
         </div>
       )}
-      {browser?.login && <BrowserLogin login={browser.login} control={control} />}
       {browser && browser.logins !== undefined && (
         <BrowserSignedIn logins={browser.logins} ownHosts={savedHosts} more={browser.logins_more} />
       )}

@@ -1,27 +1,30 @@
-"""An agent's browser as a person sees it: whether it is up, what each of its tabs shows, and
-the two things a person may do to it — stop it, and close one tab. The window a person signs
-in through is in `routes_browser_login.py`.
+"""An agent's browser as a person sees it: whether it is up, what each of its tabs shows, where
+it may still be signed in, and the two things a person may do to it — stop it, and close one
+tab. A person signs it in through a Live View (`agent_browser.web_live`).
 
 Nothing here starts a browser or sends a tab anywhere: an agent's own call does that, through
 the gate. A tab is told by its host and its title and not by its whole address, which may
-carry what signs a person in. What a person stops or closes goes at once, a call that is
+carry what signs a person in, and of a cookie only its host and when it runs out are ever told
+(`agent_browser.logins`). What a person stops or closes goes at once, a call that is
 using it included: that call ends in words that say the browser failed it.
 """
 
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
+from agent_browser import logins
 from agent_browser.policy import host_of
 from agent_browser.pool import Session
 from agent_browser.tabs import JOB_OWNER, Tab
 from fastapi import APIRouter, HTTPException
 
 from my_agent_crew import texts_browser_web as t
+from my_agent_crew.config_browser import profile_dir
 from my_agent_crew.server.agent_edit_common import existing
 from my_agent_crew.server.deps import Rt
-from my_agent_crew.server.routes_browser_login import login_told, logins_told
 from my_agent_crew.server.runtime import Runtime
 
 router = APIRouter(tags=["agents"])
@@ -61,6 +64,24 @@ def _told(tab: Tab, title: str, now: float) -> dict[str, Any]:
     }
 
 
+async def _logins(rt: Runtime, agent_id: str, session: Session | None) -> dict[str, Any]:
+    """The hosts the agent's browser may still be signed in to (`logins`) and how many more
+    hold something than that list names (`logins_more`): asked of the browser that is up now,
+    else read from what was written when it last closed. No list where the agent has no
+    browser, and where none has ever closed on its profile."""
+    nothing = {"logins": None, "logins_more": 0}
+    pool, browser = rt.browsers.pool, rt.deps_for(agent_id).agent.settings.browser
+    if pool is None or not browser.reads:
+        return nothing
+    hosts = await logins.read(session.context) if session is not None else None
+    if hosts is None:
+        hosts = await asyncio.to_thread(logins.recalled, profile_dir(pool.root, agent_id))
+    if hosts is None:
+        return nothing
+    own, now = browser.hosts, time.time()
+    return {"logins": logins.told(hosts, own, now), "logins_more": logins.untold(hosts, own, now)}
+
+
 @router.get("/agents/{agent_id}/browser")
 async def read_browser(agent_id: str, rt: Rt) -> dict[str, Any]:
     session, browsers = _session(rt, agent_id), rt.browsers
@@ -77,8 +98,7 @@ async def read_browser(agent_id: str, rt: Rt) -> dict[str, Any]:
         "busy": bool(session and session.busy),
         "idle_seconds": _idle(now, session.used) if session else None,
         "tabs": [_told(tab, title, now) for tab, title in zip(tabs, titles, strict=True)],
-        "login": login_told(rt, agent_id),
-        **await logins_told(rt, agent_id),
+        **await _logins(rt, agent_id, session),
     }
 
 

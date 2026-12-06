@@ -1,5 +1,5 @@
-// One agent's browser as it runs now, and what a person can do to it at once: stop it, close
-// a tab, and open or close the window they sign in through.
+// One agent's browser as it runs now, and what a person can do to it at once: stop it, and
+// close a tab.
 //
 // Nobody tells the page when a browser starts, when a tab opens or when an idle one is
 // stopped, so the state is read again every few seconds for as long as the page is looked
@@ -21,9 +21,8 @@ export interface BrowserNote {
   text: string;
 }
 
-/** What is in flight: stopping the browser, opening the sign-in window ("login"), closing it
- *  ("done"), the id of the tab being closed, or null. */
-export type BrowserPending = "stop" | "login" | "done" | number | null;
+/** What is in flight: stopping the browser, the id of the tab being closed, or null. */
+export type BrowserPending = "stop" | number | null;
 
 export interface AgentBrowserController {
   /** The last answer. Null until the first, and for good from a server without the route. */
@@ -33,20 +32,15 @@ export interface AgentBrowserController {
   note: BrowserNote | null;
   stop: () => void;
   closeTab: (tabId: number) => void;
-  /** Opens the sign-in window, on `url` when one is given. True once the server opened it. */
-  openLogin: (url: string) => Promise<boolean>;
-  closeLogin: () => void;
 }
 
 /**
- * What an action that failed has to say. Two refusals are no failure of the request, and the
- * server words each in a sentence of its own, shown as it is: a tab that is gone already
- * (404), and a sign-in window that cannot open now or on that address (409, 422).
+ * What an action that failed has to say. A tab that is gone already (404) is no failure of
+ * the request, and the server words it in a sentence of its own, shown as it is.
  */
 function refusal(what: BrowserPending, error: unknown): BrowserNote {
   const status = error instanceof ApiError ? error.status : 0;
-  const worded = typeof what === "number" ? status === 404 : what === "login" && (status === 409 || status === 422);
-  if (worded) return { tone: "warn", text: errorText(error) };
+  if (typeof what === "number" && status === 404) return { tone: "warn", text: errorText(error) };
   return { tone: "danger", text: vi.connectionsPage.failed(errorText(error)) };
 }
 
@@ -114,10 +108,8 @@ export function useAgentBrowser(agentId: string, savedMode: BrowserMode | undefi
     (tabId: number) => void act(tabId, () => api.closeAgentBrowserTab(agentId, tabId)),
     [act, agentId],
   );
-  const openLogin = useCallback((url: string) => act("login", () => api.openAgentBrowserLogin(agentId, url)), [act, agentId]);
-  const closeLogin = useCallback(() => void act("done", () => api.closeAgentBrowserLogin(agentId)), [act, agentId]);
 
   const note = acted ?? (readError === null ? null : { tone: "danger" as const, text: vi.browser.card.readFailed(readError) });
   const state = { browser: missing ? null : browser, pending, note: missing ? null : note };
-  return { ...state, stop, closeTab, openLogin, closeLogin };
+  return { ...state, stop, closeTab };
 }

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agent_browser.console import OPEN
 from agent_browser.handoff import HANDOFF
 from agent_browser.install import Installed
 from agent_browser.kit import ACT, DOWNLOAD, READ_TOOLS, RECIPE_TOOLS
@@ -21,17 +20,6 @@ ON = "browser_enabled: true\n"
 # with the hand-off to the owner and the recipes.
 READS = [*READ_TOOLS, HANDOFF, *RECIPE_TOOLS]
 ACTS = [*READS, ACT, DOWNLOAD]
-
-
-class Screen:
-    """The machine's screen as a test says it is, in place of asking the machine: a test that
-    asked would pass at one desk and fail where nobody is signed in."""
-
-    def __init__(self, state: str = OPEN) -> None:
-        self.state = state
-
-    def __call__(self) -> str:
-        return self.state
 
 
 def crew_home(root: Path, config: str = ON, master: str = "", **agents: str) -> dict[str, str]:

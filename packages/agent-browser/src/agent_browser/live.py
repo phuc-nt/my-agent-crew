@@ -17,17 +17,12 @@ from agent_browser.live_stream import END, View, tell, unwatch, watch
 from agent_browser.network import check_url
 from agent_browser.pool import BrowserPool
 from agent_browser.ports import Events, NoEvents
-from agent_browser.session import Reserved
 
 KEEPALIVE_SECONDS = 15.0
 
 
 class NotLive(LookupError):
     """No Live View is open on that profile."""
-
-
-class InUse(RuntimeError):
-    """A person has a sign-in window open on that profile: it has no browser to show."""
 
 
 class LiveViews:
@@ -86,10 +81,7 @@ class LiveViews:
             return self._ms(view.until)
         if view:
             await self.done(name, "expired")
-        try:
-            session = await self.pool.session(key, person=True)
-        except Reserved as exc:
-            raise InUse(name) from exc
+        session = await self.pool.session(key, person=True)
         tabs = sorted(session.tabs.all(), key=lambda tab: tab.used)
         opened = bool(url) or not tabs
         page = await session.context.new_page() if opened else tabs[-1].page

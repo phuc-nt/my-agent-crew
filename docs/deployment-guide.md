@@ -111,15 +111,10 @@ Bản sao lưu cả home mang theo các phiên đăng nhập ấy; giữ nó nh�
 Trình duyệt chạy ẩn (headless), mỗi agent một tiến trình Chromium, mở ở lời gọi đầu tiên và tự dừng sau `browser_idle_minutes` phút không ai gọi. Nó chỉ tới địa chỉ công khai: địa chỉ nội bộ, loopback và mạng riêng bị từ chối trong mã, không có công tắc nào mở ra.
 
 **Đăng nhập hộ agent.** Agent không gõ vào ô mật khẩu, mã xác thực hay số thẻ, nên chủ đăng nhập
-hộ nó bằng nút "Mở cửa sổ đăng nhập" trên thẻ Trình duyệt ở trang agent
-([agents.md](agents.md#trình-sửa-trên-web)). Cửa sổ là một Chromium có giao diện, mở trên màn
-hình của chính máy chạy đội, không trên thiết bị đang xem web, nên người đăng nhập phải ở trước
-máy ấy; nó tự đóng sau 15 phút. Trên macOS, server chỉ mở được cửa sổ khi tiến trình của nó thuộc
-phiên đang ở trước màn hình và màn hình không khoá. Server khởi động qua SSH hay như một daemon
-không có phiên màn hình nào, còn server chạy trong phiên của một người dùng khác với người đang ở
-trước màn hình thì không được tính; khi đó thẻ nói lý do thay cho nút. Trên hệ khác, server coi là
-có màn hình khi môi trường của nó có `DISPLAY` hoặc `WAYLAND_DISPLAY`. Cửa sổ làm gì và đóng khi
-nào ở [tools.md](tools.md#trình-duyệt), đoạn "Cửa sổ đăng nhập".
+hộ nó qua "Mở Live View" trên thẻ Trình duyệt ở trang agent
+([agents.md](agents.md#trình-sửa-trên-web)). Live View là hình của chính trình duyệt chạy ẩn ấy,
+xem và điều khiển từ thiết bị nào cũng được, nên máy chạy đội không cần màn hình. Live View làm gì
+và đóng khi nào ở [tools.md](tools.md#hồ-sơ-đặt-tên-live-view-và-gọi-từ-xa).
 
 ## 5. Chạy thường trực (launchd, macOS)
 

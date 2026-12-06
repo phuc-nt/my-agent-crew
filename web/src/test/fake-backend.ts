@@ -281,7 +281,7 @@ export class FakeBackend {
     if (path === "/tools") return json(this.tools());
     const mcp = this.mcp.route(path, method);
     if (mcp) return json(mcp.body, mcp.status);
-    const browser = this.browser.route(path, method, body);
+    const browser = this.browser.route(path, method);
     if (browser) return json(browser.body, browser.status);
     const recipes = this.recipes.route(path, method, body, url.searchParams);
     if (recipes) return json(recipes.body, recipes.status);

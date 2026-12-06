@@ -13,7 +13,6 @@ from my_agent_crew import (
     texts_browser_fence,
     texts_browser_files,
     texts_browser_live,
-    texts_browser_login,
     texts_browser_recipes,
     texts_browser_tools,
 )
@@ -27,7 +26,6 @@ def common() -> SimpleNamespace:
         WORKSPACE_ESCAPE=texts.WORKSPACE_ESCAPE,
         WORKSPACE_WRITE_OUTSIDE=texts.WORKSPACE_WRITE_OUTSIDE,
         IMAGE_EMPTY=texts.IMAGE_EMPTY,
-        LOGIN_OPEN=texts_browser_login.LOGIN_OPEN,
     )
 
 
