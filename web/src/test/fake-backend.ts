@@ -25,6 +25,7 @@ import type {
 import type { ArtifactEvent } from "../api/artifact-types";
 import { fold } from "../components/conversation-search";
 import { FakeBrowser } from "./fake-browser";
+import { FakeRecipes } from "./fake-recipes";
 import { FakeCanvas, type FakeReply } from "./fake-canvas";
 import { FakeMcp } from "./fake-mcp";
 import { FakeWiki } from "./fake-wiki";
@@ -222,6 +223,8 @@ export class FakeBackend {
   /** The machine's browser and the agents' own: installed and left off until a test turns it
    *  on, and nobody's up until a test starts one. */
   browser: FakeBrowser = Object.assign(new FakeBrowser(), { crew: () => this.agents });
+  /** Each agent's browser recipes; none until a test gives some. */
+  recipes = new FakeRecipes((id) => this.agents.some((a) => a.id === id));
   /** Keepalive body bytes still in flight, which the browser caps. */
   private keepaliveBytes = 0;
   /** Set to a message to make the next PATCH refuse, the way a bad field would. */
@@ -280,6 +283,8 @@ export class FakeBackend {
     if (mcp) return json(mcp.body, mcp.status);
     const browser = this.browser.route(path, method, body);
     if (browser) return json(browser.body, browser.status);
+    const recipes = this.recipes.route(path, method, body, url.searchParams);
+    if (recipes) return json(recipes.body, recipes.status);
     // Like the server, what the machine has for a browser is read as the page is answered.
     if (path === "/connections") return json({ ...this.connections, ...this.machines() });
     if (path === "/connections/routes" && method === "PUT") {

@@ -11,6 +11,15 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Added
+
+- **An agent's recipes on its page**: the agent page on the web lists the agent's recipes and
+  the shared ones it uses, each with its effect, status, failures in a row, runs per rung and
+  where its call stands; a broken recipe says its last error, the file opens on demand, a
+  proposed fix is accepted for the version seen, and a recipe goes back to its previous version.
+  `GET /api/agents/{id}/recipes` gives each recipe an `api` key: `{page, browserless}`, each
+  `candidate` or `verified`, or null for a recipe with no call.
+
 ### Fixed
 
 - **Session sign-ins survive an idle stop**: Chromium drops session cookies (no expiry) when

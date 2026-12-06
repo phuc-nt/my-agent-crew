@@ -14,6 +14,7 @@ import { viEditor } from "./vi/editor";
 import { viInbox } from "./vi/inbox";
 import { viJobs } from "./vi/jobs";
 import { viPush } from "./vi/push";
+import { viRecipes } from "./vi/recipes";
 import { viManage } from "./vi/manage";
 import { viMemory } from "./vi/memory";
 import { viNotices } from "./vi/notices";
@@ -39,6 +40,7 @@ export const vi = {
   ...viManage,
   ...viConnections,
   ...viBrowser,
+  ...viRecipes,
   ...viEditor,
   ...viWelcome,
   ...viSettings,

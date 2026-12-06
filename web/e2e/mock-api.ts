@@ -4,6 +4,7 @@ import { fold } from "../src/components/conversation-search";
 import { type BrowserCrewMember, FakeBrowser } from "../src/test/fake-browser";
 import { FakeCanvas, type FakeReply } from "../src/test/fake-canvas";
 import { FakeMcp, type CrewMember } from "../src/test/fake-mcp";
+import { FakeRecipes } from "../src/test/fake-recipes";
 import { applyAgentPatch, jobsAfterSave } from "../src/test/schedule-contract";
 import { flatPng } from "./flat-png";
 import { renderRoute } from "./mock-render";
@@ -199,6 +200,8 @@ export interface MockOptions {
   /** The machine's browser and the agents' own: installed and left off, with nobody's up,
    *  when omitted. A spec keeps the object to see what a stop or a closed tab left. */
   browser?: FakeBrowser;
+  /** Each agent's browser recipes; none unless given. */
+  recipes?: FakeRecipes;
   /** The pictures agents saved in their workspaces, each under "<agent id>/<path>" with its
    *  width and height: served as a flat picture of that size. Any other file asked of a
    *  workspace is not there. */
@@ -247,6 +250,7 @@ export async function mockApi(page: Page, options: MockOptions = {}) {
   canvas.conversationExists = (id) => conversations.some((c) => c.id === id);
   const browser = options.browser ?? new FakeBrowser();
   browser.crew = () => agents as BrowserCrewMember[];
+  const recipes = options.recipes ?? new FakeRecipes((id) => agents.some((a) => (a as { id: string }).id === id));
   // The keys of the connections page a server older than them leaves out.
   const machines = () => ({ browser: browser.status() });
   await page.route(/^https?:\/\/[^/]+\/api\//, async (route: Route) => {
@@ -386,6 +390,8 @@ export async function mockApi(page: Page, options: MockOptions = {}) {
     }
     const browsed = browser.route(path, method, route.request().postDataJSON());
     if (browsed) return json(browsed.body, browsed.status);
+    const cooked = recipes.route(path, method, route.request().postDataJSON(), url.searchParams);
+    if (cooked) return json(cooked.body, cooked.status);
     const single = path.match(/^\/agents\/([^/]+)$/);
     if (single && (method === "PATCH" || method === "DELETE")) {
       const at = agents.findIndex((a) => (a as { id: string }).id === single[1]);

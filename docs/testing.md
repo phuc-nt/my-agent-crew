@@ -7630,6 +7630,17 @@ gói không được trùng với tệp nào trong `tests/`.
     sách hỏi ở path hay khoá body vẫn hỏi).
   - pytest: `tests/test_browser_box.py` (browser khởi động lại nhận lại cookie phiên mà hộp giữ
     còn nó thiếu, cookie nó đang có thì để nguyên; cookie site đặt khi browser tắt được trao đủ một lần).
+  - pytest: `tests/test_api_recipes.py` "a recipe with a call tells where the call stands"
+    (danh sách recipe nói lời gọi của recipe đang ở bậc nào: từ trang và không cần browser, mỗi bậc
+    `candidate` hay `verified`; recipe không có lời gọi thì `api` rỗng).
+- **web: recipe của agent trên trang của agent**:
+  - vitest: `web/src/components/agent-editor/recipes-card.test.tsx` (thẻ liệt kê recipe của agent
+    và recipe chung với effect, trạng thái, số lần hỏng liền nhau, số lần chạy theo bậc và bậc của
+    lời gọi; recipe hỏng nói lỗi cuối; tệp recipe chỉ tải khi mở; bản sửa chờ duyệt nhận được đúng
+    phiên bản đã xem, xung đột 409 thành lời nhắc; quay về phiên bản trước; agent không có browser
+    và không có recipe thì không có thẻ; route 404 thì không có thẻ).
+  - Playwright: `web/e2e/browser.spec.ts` "the recipes stay inside the page, a proposed fix is
+    taken with a finger, and the list says so" (trên điện thoại: tệp có host dài vẫn ở trong trang).
   - pytest: `tests/test_browser_config.py` (`browser_map` chỉ bật khi `agent.yaml` của agent ghi
     `true`, giá trị khác bị từ chối).
 

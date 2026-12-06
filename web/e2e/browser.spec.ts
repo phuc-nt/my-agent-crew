@@ -4,6 +4,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { vi } from "../src/i18n/vi";
 import { FakeBrowser, browserMachine, browserTab } from "../src/test/fake-browser";
+import { FakeRecipes, recipeInfo } from "../src/test/fake-recipes";
 import { type Conversation, coachAgent, defaultAgent, mockApi, run } from "./mock-api";
 import { smallTargets } from "./small-targets";
 import { spills } from "./spills";
@@ -326,6 +327,35 @@ test.describe("on a phone", () => {
       expect(await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
       expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(40);
     }
+  });
+
+  test("the recipes stay inside the page, a proposed fix is taken with a finger, and the list says so", async ({ page }) => {
+    const r = vi.recipes;
+    const recipes = new FakeRecipes(() => true);
+    const proposal = { version: "bbbbbbbbbbbb", text: `name: ${LONG_HOST}\n`, why: "Nút Tìm đã đổi tên thành Tra cứu.", at: 2 };
+    recipes.byAgent.set("coach", [
+      recipeInfo({ name: "thanhtoandonhang20261013", hosts: [LONG_HOST], status: "broken", fails: 2, last_error: `Không thấy nút trên ${LONG_HOST}.`, proposal }),
+      recipeInfo({
+        name: "scroll-quotes",
+        rungs: [{ rung: 2, way: "api", runs: 12, ok: 12, fallbacks: 0, mean_seconds: 0.8, tokens: 0 }],
+        api: { page: "verified", browserless: "candidate" },
+        versions: [{ version: "aaaaaaaaaaaa", at: 1 }, { version: "cccccccccccc", at: 2 }],
+        version: "cccccccccccc",
+      }),
+    ]);
+    await mockApi(page, { agents: [master, coach({ browser: "act" })], browser: machineOn(), recipes });
+    await page.goto("/#/manage/crew/coach");
+    const card = page.getByTestId("recipes-card");
+    await expect(card.getByRole("list", { name: r.list }).getByRole("listitem").filter({ has: page.getByTestId("recipe-status") })).toHaveCount(2);
+    await expect(card.getByTestId("recipe-call")).toHaveText(r.call(r.callState.verified, r.callState.candidate));
+
+    expect(await pageWidth(page)).toBeLessThanOrEqual(390);
+    expect(await spills(page, '[data-testid="recipes-card"]')).toEqual([]);
+    expect(await smallTargets(page, '[data-testid="recipes-card"]')).toEqual([]);
+
+    await card.getByRole("button", { name: r.acceptNamed("thanhtoandonhang20261013") }).tap();
+    await expect(card.getByTestId("recipe-proposal")).toHaveCount(0);
+    await expect(card.getByTestId("recipe-own-thanhtoandonhang20261013").getByTestId("recipe-status")).toHaveText(r.status.unverified);
   });
 
   test("the words for a machine that gives the agent no browser, and for a line that is no host, wrap inside the page", async ({ page }) => {

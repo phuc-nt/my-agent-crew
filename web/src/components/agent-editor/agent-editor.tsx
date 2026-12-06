@@ -5,6 +5,7 @@ import { useAgentDraft } from "../../hooks/use-agent-draft";
 import { vi } from "../../i18n/vi";
 import { AgentAvatar } from "../ui/agent-avatar";
 import { BrowserCard } from "./browser-card";
+import { RecipesCard } from "./recipes-card";
 import { ChannelSection } from "./channel-section";
 import { DeleteAgent } from "./delete-agent";
 import { IdentitySection } from "./identity-section";
@@ -139,6 +140,7 @@ export function AgentEditor(props: Props) {
         savedHosts={form.original?.browser_hosts}
         onOpenConversation={props.onOpenConversation}
       />
+      <RecipesCard key={`recipes-${agent.id}`} agentId={agent.id} savedMode={form.original?.browser} />
       <LimitsSection
         form={form}
         readOnly={readOnly}

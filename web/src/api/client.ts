@@ -6,6 +6,7 @@ import { conversationsApi } from "./client/conversations";
 import { query } from "./client/http";
 import { memoryApi } from "./client/memory";
 import { pushApi } from "./client/push";
+import { recipesApi } from "./client/recipes";
 import type { ActivityPayload } from "./types";
 
 export { ApiError, query, request } from "./client/http";
@@ -44,6 +45,7 @@ export function subscribeActivity(
 export const api = {
   ...agentsApi,
   ...browserApi,
+  ...recipesApi,
   ...connectionsApi,
   ...conversationsApi,
   ...activityApi,

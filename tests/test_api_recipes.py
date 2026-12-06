@@ -14,7 +14,7 @@ from my_agent_crew import texts_browser_recipes as r
 from my_agent_crew.browser.recipes import NoticeEvents, book_for
 from my_agent_crew.config_browser import browser_root
 from my_agent_crew.server import create_app
-from tests.browser_recipe_site import search_recipe, tag_recipe
+from tests.browser_recipe_site import scroll_recipe, search_recipe, tag_recipe
 
 TAG = tag_recipe(8000).strip()
 
@@ -56,7 +56,16 @@ def test_a_file_a_person_writes_is_kept_untried_and_listed_with_its_runs(api):
             "tokens": 0,
         }
     ]
+    assert told["api"] is None  # no call of its own
     assert client.get(f"/api/agents/{agent.id}/recipes/quotes-by-tag").json()["yaml"] == TAG
+
+
+def test_a_recipe_with_a_call_tells_where_the_call_stands(api):
+    client, _runtime, agent = api
+    told = client.put(
+        f"/api/agents/{agent.id}/recipes/scroll-quotes", json={"yaml": scroll_recipe(8000)}
+    ).json()
+    assert told["api"] == {"page": "candidate", "browserless": "candidate"}
 
 
 def test_a_file_that_cannot_run_or_names_another_is_refused(api):

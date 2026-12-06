@@ -164,3 +164,42 @@ a.browser-live {
   display: inline-flex;
   align-items: center;
 }
+
+/* An agent's recipes reuse the tab rows; these are what a recipe adds to one. */
+.recipes-card .credential-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+
+.recipe-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.recipe-line.danger,
+.recipe-status.broken {
+  color: var(--danger);
+}
+
+.recipe-rungs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.recipe-file {
+  max-height: 20rem;
+  overflow: auto;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  /* A recipe's hosts and addresses come with nowhere to break at. */
+  overflow-wrap: anywhere;
+}
+
+.recipe details summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
