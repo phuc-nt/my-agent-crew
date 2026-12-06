@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-06
+
 ### Added
 
 - **The browser is a package of its own**: `agent-browser` (module `agent_browser`), a uv
