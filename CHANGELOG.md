@@ -17,6 +17,13 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
   (`browser_profiles`), so a person signs in to that profile from the web as to the agent's own;
   `GET /api/agents/{id}/browser` names those profiles (`profiles`).
 
+### Changed
+
+- The browser's user agent is the installed Chromium's own with `Chrome` for `HeadlessChrome`,
+  asked once a channel of a browser started with the same proxy and switches: Goodreads answered
+  a browser that named itself headless with an empty page (HTTP 202). `navigator.webdriver` is
+  left as it is.
+
 ## [0.47.0] - 2026-12-06
 
 ### Added

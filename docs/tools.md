@@ -744,12 +744,10 @@ thế cho cả khách chưa đăng nhập.
   lượt: đưa agent từ `act` về `read` không lấy `browser_act` hay `browser_download` khỏi lượt
   ấy. Chỉ lần đưa về `off` và lần gỡ mới chặn các tool `browser_*` của lượt đang chạy.
 - Thứ máy đã cài được đọc một lần lúc server khởi động: cài trình duyệt xong phải khởi động lại.
-- Cửa sổ đăng nhập chỉ hiện trên màn hình của máy chạy đội, khi server chạy trong phiên của
-  người đang ở trước màn hình ấy và màn hình không khoá. Trên máy khác hệ macOS, server chỉ coi
-  là có màn hình khi môi trường của nó có `DISPLAY` hoặc `WAYLAND_DISPLAY` (xem
-  [deployment-guide.md](deployment-guide.md#4b-trình-duyệt-cho-agent-tuỳ-chọn)).
-- Trang nhận ra được đây là trình duyệt tự động (`navigator.webdriver` là `true`, user agent ghi
-  HeadlessChrome), nên có site sẽ từ chối.
+- Trang vẫn nhận ra được đây là trình duyệt tự động (`navigator.webdriver` là `true`), nên có
+  site sẽ từ chối. User agent thì không ghi `HeadlessChrome`: trình duyệt gửi user agent của
+  chính Chromium đã cài với chữ `Chrome`, vì có site (Goodreads) trả trang trắng cho trình duyệt
+  tự xưng headless.
 - Bước của run chỉ giữ 160 ký tự đầu của kết quả, nên ảnh nhỏ trên dòng thời gian cần dòng "Đã
   lưu ảnh chụp…" nằm trọn trong đó; đường dẫn quá dài thì dòng thời gian không có ảnh nhỏ.
 

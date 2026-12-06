@@ -17,6 +17,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from agent_browser.ua import user_agent
+
 log = logging.getLogger(__name__)
 
 VIEWPORT = {"width": 1280, "height": 800}
@@ -146,7 +148,8 @@ async def launch(
     *,
     downloads: Path | None = None,
 ) -> Any:
-    """A Chromium on `profile` whose every request goes to `proxy`.
+    """A Chromium on `profile` whose every request goes to `proxy`, and whose user agent does
+    not say it is headless (ua.py).
 
     A file a page sends is kept only where `downloads` names a folder for it; without one the
     browser drops every file it is sent.
@@ -158,18 +161,19 @@ async def launch(
     own: dict[str, Any] = {"viewport": VIEWPORT}
     if downloads is not None:
         own["downloads_path"] = str(downloads)
+    common: dict[str, Any] = {
+        "headless": True,
+        "channel": channel,
+        "proxy": proxy,
+        "args": list(ARGS),
+        "ignore_default_args": [DRIVER_SWITCH],
+        "chromium_sandbox": sys.platform == "darwin",
+    }
     try:
         async with asyncio.timeout(LAUNCH_SECONDS):
+            own["user_agent"] = await user_agent(driver.chromium, **common)
             context = await driver.chromium.launch_persistent_context(
-                str(profile),
-                headless=True,
-                channel=channel,
-                proxy=proxy,
-                accept_downloads=downloads is not None,
-                args=list(ARGS),
-                ignore_default_args=[DRIVER_SWITCH],
-                chromium_sandbox=sys.platform == "darwin",
-                **own,
+                str(profile), accept_downloads=downloads is not None, **common, **own
             )
     except TimeoutError as exc:
         raise Stuck(f"Chromium did not start within {LAUNCH_SECONDS} seconds") from exc

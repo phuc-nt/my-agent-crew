@@ -210,3 +210,25 @@ def drivers() -> list[int]:
     rows = [line.split(None, 2) for line in listing]
     mine = [r for r in rows if len(r) == 3 and int(r[1]) == os.getpid()]
     return [int(pid) for pid, _parent, args in mine if "/playwright/driver/" in args]
+
+
+class FakeBrowser:
+    """A Chromium started only to be asked its user agent: what a headless one gives."""
+
+    GIVEN = (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "HeadlessChrome/153.0.0.0 Safari/537.36"
+    )
+
+    def __init__(self) -> None:
+        self.closed = False
+
+    async def new_page(self) -> FakeBrowser:
+        return self
+
+    async def evaluate(self, expression: str) -> str:
+        assert expression == "navigator.userAgent"
+        return self.GIVEN
+
+    async def close(self) -> None:
+        self.closed = True

@@ -22,6 +22,7 @@ from types import SimpleNamespace
 import playwright
 import pytest
 from agent_browser import launch as launch_module
+from agent_browser import ua as ua_module
 from agent_browser.launch import (
     ACTION_MS,
     ARGS,
@@ -38,7 +39,7 @@ from agent_browser.launch import (
     shut_down,
 )
 
-from tests.browser_servers import browsers, drivers, sites
+from tests.browser_servers import FakeBrowser, browsers, drivers, sites
 
 COOKIE = 0x2112A442
 POLICY = "disable_non_proxied_udp"
@@ -186,9 +187,18 @@ class Chromium:
     def __init__(self) -> None:
         self.asked: dict = {}
 
+    async def launch(self, **options) -> FakeBrowser:
+        return FakeBrowser()
+
     async def launch_persistent_context(self, profile: str, **options) -> Context:
         self.asked = {"profile": profile, **options}
         return Context()
+
+
+@pytest.fixture(autouse=True)
+def asked_afresh(monkeypatch):
+    """Each test's browser is asked its user agent, not given one a real browser gave before."""
+    monkeypatch.setattr(ua_module, "_KNOWN", {})
 
 
 @pytest.mark.parametrize(("platform", "kept"), [("darwin", True), ("linux", False)])
@@ -226,6 +236,7 @@ async def test_an_agents_own_browser_is_started_unseen_with_a_page_of_one_size(t
         "ignore_default_args": [DRIVER_SWITCH],
         "chromium_sandbox": sys.platform == "darwin",
         "viewport": VIEWPORT,
+        "user_agent": FakeBrowser.GIVEN.replace("HeadlessChrome/", "Chrome/"),
     }
     assert context.timeouts == {"action": ACTION_MS, "navigation": NAVIGATION_MS}
     # The folder that will hold what the agent is signed in to is its owner's alone.
@@ -347,9 +358,11 @@ class Silent:
     def __init__(self) -> None:
         self.chromium, self.asked = self, 0
 
-    async def launch_persistent_context(self, _profile: str, **_options) -> None:
+    async def launch(self, *_args, **_options) -> None:
         self.asked += 1
         await asyncio.Event().wait()
+
+    launch_persistent_context = launch
 
 
 async def test_a_start_the_driver_never_answers_is_given_up_after_a_while(tmp_path, monkeypatch):
