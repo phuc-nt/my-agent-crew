@@ -26,7 +26,7 @@ from my_agent_crew.server.browser_runtime import Browsers, build_browsers, reap_
 from my_agent_crew.server.runtime import Runtime
 from my_agent_crew.tools.pdf_texts import PDF_NOT_FOUND
 from my_agent_crew.tools.private_paths import is_private
-from tests.browser_crew import HERE, ON, browser_tools, built
+from tests.browser_crew import ACTS, HERE, ON, READS, browser_tools, built
 from tests.browser_crew import crew_home as crew
 from tests.test_shell_network_sandbox import needs_sandbox
 from tests.test_tools_pdf import typeset
@@ -64,8 +64,8 @@ def test_each_agent_is_given_the_browser_tools_its_own_key_asks_for(tmp_path: Pa
 
     rt = built(env)
 
-    assert browser_tools(rt, "reader") == list(READ_TOOLS)
-    assert browser_tools(rt, "doer") == list(BROWSER_TOOLS)
+    assert browser_tools(rt, "reader") == READS
+    assert browser_tools(rt, "doer") == ACTS
     for without in ("default", "plain", "off"):
         assert browser_tools(rt, without) == [], without
     # One pool for the crew, and building a crew starts nothing.
@@ -77,7 +77,7 @@ def test_each_agent_is_given_the_browser_tools_its_own_key_asks_for(tmp_path: Pa
 def test_the_master_is_given_them_by_its_own_file_like_any_agent(tmp_path: Path, machine):
     rt = built(crew(tmp_path, master="browser: read\n", coach="description: x\n"))
 
-    assert browser_tools(rt, "default") == list(READ_TOOLS)
+    assert browser_tools(rt, "default") == READS
     assert browser_tools(rt, "coach") == []
 
 
@@ -150,8 +150,8 @@ def test_the_tools_list_neither_brings_a_browser_tool_nor_takes_one_away(
         rt = built(env)
 
     # `tool_script` comes to whoever holds a tool that reads, after everything else.
-    assert rt.deps_for("narrow").tools.names() == ["workspace_read", *BROWSER_TOOLS, SCRIPT]
-    assert rt.deps_for("named").tools.names() == ["workspace_read", *READ_TOOLS, SCRIPT]
+    assert rt.deps_for("narrow").tools.names() == ["workspace_read", *ACTS, SCRIPT]
+    assert rt.deps_for("named").tools.names() == ["workspace_read", *READS, SCRIPT]
     assert rt.deps_for("bare").tools.names() == ["workspace_read", SCRIPT]
     # A list that names one is told what does bring it, whether or not the agent has it.
     told = sorted(told_by(caplog, ASSEMBLY))

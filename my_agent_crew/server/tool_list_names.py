@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
 
+from agent_browser.handoff import HANDOFF
 from agent_browser.kit import BROWSER_TOOLS
 
 from my_agent_crew.agents import AgentProfile
@@ -51,7 +52,7 @@ def listed_elsewhere(profile: AgentProfile, work_only: Collection[str]) -> Reaso
     fixed = {
         SCRIPT_TOOL: SCRIPT,
         SEARCH_TOOL: SEARCH,
-        **dict.fromkeys(BROWSER_TOOLS, BROWSER),
+        **dict.fromkeys((*BROWSER_TOOLS, HANDOFF), BROWSER),
         **dict.fromkeys(work_only, WORK_ONLY),
     }
 

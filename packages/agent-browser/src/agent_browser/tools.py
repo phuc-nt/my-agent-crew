@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
+from agent_browser.handoff import Handoff, build_handoff
 from agent_browser.kit import Kit
 from agent_browser.navigate import build_navigate
 from agent_browser.pool import BrowserPool
@@ -34,10 +35,12 @@ def build_browser_tools(
     write_paths: Sequence[str] = (),
     owner: Owner = no_owner,
     inside: Inside = inside_workspace,
+    handoff: Handoff | None = None,
 ) -> list[Tool]:
     """`settings` are the agent's own; `limit` is what its harness cuts an answer at;
     `vision` what reads its pictures, when the machine has something that does;
-    `write_paths` the folders its files are held to; `owner` whose call this is."""
+    `write_paths` the folders its files are held to; `owner` whose call this is;
+    `handoff`, where given, adds the tool that hands the browser to a person."""
     if pool is None or not settings.reads:
         return []
     kit = Kit(pool, agent_id, settings, workspace, limit, vision, owner, inside)
@@ -48,6 +51,7 @@ def build_browser_tools(
         build_tabs(kit),
         build_screenshot(kit, write_paths),
         build_pdf(kit, write_paths),
+        *([build_handoff(kit, handoff)] if handoff else []),
     ]
     acting = [build_act(kit), build_download(kit, write_paths)]
     return [*tools, *acting] if settings.acts else tools

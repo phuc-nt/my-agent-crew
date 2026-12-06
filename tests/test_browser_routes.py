@@ -17,6 +17,7 @@ from typing import Any
 import httpx
 import pytest
 import pytest_asyncio
+from agent_browser.handoff import HANDOFF
 from agent_browser.install import NO_BROWSER, Installed
 from agent_browser.kit import (
     ACT,
@@ -42,7 +43,7 @@ from my_agent_crew.server.app import create_app
 from my_agent_crew.server.runtime import Runtime
 from my_agent_crew.server.runtime_connections import channel_key, commit, prepare
 from my_agent_crew.tools.registry import ToolError
-from tests.browser_crew import HERE, ON, Screen, browser_tools, built, crew_home
+from tests.browser_crew import ACTS, HERE, ON, READS, Screen, browser_tools, built, crew_home
 from tests.browser_servers import Clock, Site, local_names, only
 
 LONG_TITLE = "Tên trang rất dài " * 20
@@ -184,9 +185,12 @@ async def test_the_crews_tool_list_marks_the_browser_tools_as_the_browser_keys_t
 
     # The mark is what a screen tells them apart by: no allow-list brings one, so a cell
     # that is empty is the agent's `browser` key and nothing a list or an API key explains.
+    # The hand-off to the owner is one of them, for every agent that reads.
     assert [name for name, tool in listed.items() if "with_browser" in tool] == sorted(
-        BROWSER_TOOLS
+        (*BROWSER_TOOLS, HANDOFF)
     )
+    assert listed[HANDOFF]["agents"] == ["coach", "reader"]
+    assert listed[HANDOFF]["requires_approval"] is True
     for name in BROWSER_TOOLS:
         assert listed[name]["with_browser"] is True, name
         assert listed[name]["optional"] is False, name
@@ -199,7 +203,7 @@ async def test_the_crews_tool_list_marks_the_browser_tools_as_the_browser_keys_t
     assert asking == [NAVIGATE, ACT, DOWNLOAD]
     # And none of them is an agent's list's to give, whatever the agent's key says.
     for agent in (await crew.client.get("/api/agents")).json():
-        assert not set(agent["listable_tools"]) & set(BROWSER_TOOLS), agent["id"]
+        assert not set(agent["listable_tools"]) & {*BROWSER_TOOLS, HANDOFF}, agent["id"]
 
 
 @pytest.mark.parametrize(
@@ -448,7 +452,7 @@ async def test_an_agent_taken_off_the_browser_has_the_one_it_left_running_stoppe
         reply = await crew.client.patch("/api/agents/coach", json={"profile": profile})
         assert reply.status_code == 200, reply.text
         assert crew.pool.running("coach") is session
-        assert browser_tools(crew.rt, "coach") == list(READ_TOOLS)
+        assert browser_tools(crew.rt, "coach") == READS
     told = await crew.told("coach")
     assert (told["mode"], told["running"], len(told["tabs"])) == ("read", True, 1)
 
@@ -564,11 +568,11 @@ async def test_an_agent_that_joins_or_is_built_again_while_served_browses_throug
     held = {agent_id: browser_tools(crew.rt, agent_id) for agent_id in crew.rt.agents}
     assert held == {
         "default": [],
-        "coach": list(READ_TOOLS),
-        "reader": list(READ_TOOLS),
+        "coach": READS,
+        "reader": READS,
         "plain": [],
-        "shop": list(BROWSER_TOOLS),
-        "copied": list(READ_TOOLS),
+        "shop": ACTS,
+        "copied": READS,
     }
     for agent_id, mode in (("shop", "act"), ("copied", "read"), ("coach", "read")):
         assert await crew.told(agent_id) == {"mode": mode, **DOWN}

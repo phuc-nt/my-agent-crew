@@ -13,12 +13,13 @@ from pathlib import Path
 from typing import Any
 
 from agent_browser import tool as package
+from agent_browser.handoff import Handoff, live_link
 from agent_browser.pool import BrowserPool
 from agent_browser.ports import VisionError
 from agent_browser.settings import BrowserSettings
 from agent_browser.tools import build_browser_tools as build_package_tools
 
-from my_agent_crew.agent.turn_context import turn_conversation_id
+from my_agent_crew.agent.turn_context import JOB, turn_conversation_id, turn_source
 from my_agent_crew.llm.provider import ProviderError
 from my_agent_crew.script.limits import RAW_LIMIT
 from my_agent_crew.tools.image import describe
@@ -53,6 +54,15 @@ def owner() -> str | None:
     return turn_conversation_id() or None
 
 
+def handoff_for(web_url: str) -> Handoff:
+    """A job has nobody to hand the browser to; every other turn has the owner, who opens
+    the Live View from the link on the approval card."""
+    return Handoff(
+        attended=lambda: turn_source() != JOB,
+        link=lambda profile: web_url.rstrip("/") + live_link(profile),
+    )
+
+
 def engine_runner(run: package.Runner) -> ToolRunner:
     async def wrapped(args: dict[str, Any]) -> str | ToolResult:
         out = await run(args)
@@ -85,6 +95,7 @@ def build_browser_tools(
     *,
     vision: Any = None,
     write_paths: Sequence[str] = (),
+    handoff: Handoff | None = None,
 ) -> list[Tool]:
     """`limit` is what the agent's registry cuts an answer at; `vision` its vision chain,
     when the machine has one."""
@@ -100,5 +111,6 @@ def build_browser_tools(
         write_paths=write_paths,
         owner=owner,
         inside=resolve_inside,
+        handoff=handoff,
     )
     return [engine_tool(tool) for tool in made]

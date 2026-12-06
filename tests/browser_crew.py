@@ -6,7 +6,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from agent_browser.console import OPEN
+from agent_browser.handoff import HANDOFF
 from agent_browser.install import Installed
+from agent_browser.kit import ACT, DOWNLOAD, READ_TOOLS
 
 from my_agent_crew.config import load_settings
 from my_agent_crew.server.runtime import Runtime
@@ -15,6 +17,10 @@ from my_agent_crew.server.runtime_build import build_runtime
 # A machine that has the pinned Chromium.
 HERE = Installed(True, "153.0.8010.12")
 ON = "browser_enabled: true\n"
+# The tools the server gives an agent that reads, and one that also acts: the package's,
+# with the hand-off to the owner.
+READS = [*READ_TOOLS, HANDOFF]
+ACTS = [*READS, ACT, DOWNLOAD]
 
 
 class Screen:
