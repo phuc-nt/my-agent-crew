@@ -75,6 +75,7 @@ RECIPE_FAILED = "Recipe {name} stopped at step {step} ({intent}): {reason}"
 RECIPE_BROKEN = (
     "Recipe {name} is broken ({error}). Fix it with browser_recipe_fix or do the task by hand."
 )
+RECIPE_NOW = "The recipe as it is now, for browser_recipe_fix:\n```yaml\n{yaml}\n```"
 RECIPE_NEEDS_ACT = "Recipe {name} acts on pages, and this agent's browser only reads."
 ASK_RECIPE_FIRST = "Recipe {name} acts on pages and has not run since it was written."
 ASK_RECIPE_EFFECT = "Recipe {name} is `effect: {effect}`."

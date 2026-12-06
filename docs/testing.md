@@ -7603,8 +7603,10 @@ gói không được trùng với tệp nào trong `tests/`.
     trang nào; recipe điền và bấm theo role và tên; recipe có thao tác hỏi người ở lần chạy đầu và
     mỗi khi tệp bị sửa ngoài trình duyệt; bước có chữ dừng hỏi trước, `effect: send` luôn hỏi;
     trang chuyển sang host khác thì dừng, hai lần hỏng thì `broken` và có sự kiện; nút đổi tên thì
-    báo đúng bước và lý do; việc vừa làm được lưu thành recipe với giá trị thành tham số, chạy được
-    với giá trị khác; script của agent `script_calls: gated` gọi được `browser_recipe`).
+    báo đúng bước và lý do; câu báo hỏng và câu báo `broken` kèm tệp recipe lúc đó, để model viết
+    được bản sửa trọn vẹn cho `browser_recipe_fix`; việc vừa làm được lưu thành recipe với giá
+    trị thành tham số, chạy được với giá trị khác; script của agent `script_calls: gated` gọi
+    được `browser_recipe`).
   - pytest: `tests/test_browser_recipe_heal.py` (lưu recipe có thao tác thì người đọc các bước
     trước và recipe được giữ ở trạng thái chưa chạy; bản sửa của recipe đọc chạy thử rồi thành phiên
     bản mới, quay lại phiên bản cũ được; bản sửa không được đổi `effect`; bản sửa của recipe có thao

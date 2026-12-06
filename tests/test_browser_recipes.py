@@ -118,7 +118,8 @@ async def test_a_page_that_leaves_the_hosts_stops_and_two_failures_break_it(w, b
     with pytest.raises(ToolError) as error:
         await tool.run({"name": "away", "params": {"tag": "love"}})
     error_said = r.STEP_LEFT_HOSTS.format(host="localhost")
-    assert str(error.value) == r.RECIPE_BROKEN.format(name="away", error=error_said)
+    now = r.RECIPE_NOW.format(yaml=(book.own / "away.yaml").read_text().strip())
+    assert str(error.value) == r.RECIPE_BROKEN.format(name="away", error=error_said) + "\n\n" + now
 
 
 @ASYNC
@@ -132,6 +133,9 @@ async def test_a_renamed_button_fails_at_its_step_saying_why(w, book):
     assert said == r.RECIPE_FAILED.format(
         name="quote-search", step=3, intent="send the search", reason=missing
     )
+    # The fix gives the whole file, so the failure shows it as it is now.
+    written = (book.own / "quote-search.yaml").read_text().strip()
+    assert r.RECIPE_NOW.format(yaml=written) in str(error.value)
 
 
 @ASYNC

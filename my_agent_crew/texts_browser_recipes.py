@@ -73,6 +73,7 @@ RECIPE_FAILED = "Recipe {name} dừng ở bước {step} ({intent}): {reason}"
 RECIPE_BROKEN = (
     "Recipe {name} đang hỏng ({error}). Sửa bằng browser_recipe_fix hoặc tự làm việc đó."
 )
+RECIPE_NOW = "Recipe lúc này, để sửa bằng browser_recipe_fix:\n```yaml\n{yaml}\n```"
 RECIPE_NEEDS_ACT = "Recipe {name} thao tác trên trang, mà browser của agent này chỉ đọc."
 ASK_RECIPE_FIRST = "Recipe {name} thao tác trên trang và chưa chạy lần nào từ khi được viết."
 ASK_RECIPE_EFFECT = "Recipe {name} là `effect: {effect}`."

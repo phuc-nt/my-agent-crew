@@ -30,6 +30,8 @@ from agent_browser.tool import Tool, ToolError
 
 RECIPE = k.RECIPE_TOOLS[0]
 SHARED_PREFIX = ".shared-"
+# How much of a recipe's file a failure shows, for the fix that has to give it whole.
+RECIPE_TEXT_CHARS = 4000
 
 
 def reasons(kit: Kit, recipe: Recipe, values: dict[str, str], status: str = "ok") -> list[str]:
@@ -87,12 +89,27 @@ def told_values(kit: Kit, recipe: Recipe, values: dict[str, str], head: str) -> 
     return answer(kit.limit, [head], body[: room(kit.limit, head)])
 
 
-def broke_answer(kit: Kit, recipe: Recipe, broke: Broke) -> ToolError:
-    said = r.RECIPE_FAILED.format(
-        name=recipe.name,
-        step=broke.step,
-        intent=one_line(broke.intent, 120) or "—",
-        reason=broke.reason,
+def as_written(book: RecipeBook, scope: str, recipe: Recipe) -> str:
+    """The recipe's file as it is now, under a failure: a fix gives the whole file, and the
+    model that saw the run fail has no other way to read it."""
+    try:
+        text = book.path(scope, recipe.name).read_text(encoding="utf-8").strip()
+    except (RecipeError, OSError):
+        return ""
+    if len(text) > RECIPE_TEXT_CHARS:
+        text = text[:RECIPE_TEXT_CHARS] + "\n# …"
+    return "\n\n" + r.RECIPE_NOW.format(yaml=text)
+
+
+def broke_answer(kit: Kit, recipe: Recipe, broke: Broke, now: str = "") -> ToolError:
+    said = (
+        r.RECIPE_FAILED.format(
+            name=recipe.name,
+            step=broke.step,
+            intent=one_line(broke.intent, 120) or "—",
+            reason=broke.reason,
+        )
+        + now
     )
     return failure(kit.limit, said, broke.outline) if broke.outline else ToolError(said)
 
@@ -124,7 +141,8 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
             raise ToolError(r.RECIPE_NEEDS_ACT.format(name=recipe.name))
         record = book.record(scope, recipe.name)
         if record["status"] == "broken":
-            raise ToolError(r.RECIPE_BROKEN.format(name=recipe.name, error=record.get("error", "")))
+            said = r.RECIPE_BROKEN.format(name=recipe.name, error=record.get("error", ""))
+            raise ToolError(said + as_written(book, scope, recipe))
         allowed = {word.casefold() for _step, _name, word in asks_of(kit, recipe, values)}
         try:
             ran = await run_kept(kit, book, recipe, scope, values, allowed)
@@ -133,7 +151,7 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
                 events.emit(
                     "recipe_broken", agent=kit.agent_id, name=recipe.name, error=broke.reason
                 )
-            raise broke_answer(kit, recipe, broke) from broke
+            raise broke_answer(kit, recipe, broke, as_written(book, scope, recipe)) from broke
         head = r.RECIPE_DONE.format(name=recipe.name, seconds=round(ran.seconds, 1))
         return told_values(kit, recipe, ran.values, head)
 

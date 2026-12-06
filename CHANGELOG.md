@@ -11,6 +11,14 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Fixed
+
+- **A failed recipe shows its file**: the answer of `browser_recipe` when a step fails, and
+  when the recipe is broken, ends with the recipe's YAML as it is now (up to 4,000
+  characters). `browser_recipe_fix` takes the whole fixed file, and the model that saw the
+  run fail had no other way to read it: a test agent on the cloud looked in its workspace and
+  gave up.
+
 ## [0.44.0] - 2026-12-06
 
 ### Added
