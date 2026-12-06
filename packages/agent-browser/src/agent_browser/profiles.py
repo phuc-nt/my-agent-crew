@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from html import escape
 from typing import Any
 
 from agent_browser.policy import host_allowed, host_of
+from agent_browser.texts import live as v
 
 NAMED = "@"
 # How long a profile stays with the agent that used it last before another may take it.
@@ -97,19 +99,28 @@ class Profiles:
         return self.named[name].key if name in self.named else plain(name)
 
 
-async def confine(context: Any, hosts: tuple[str, ...]) -> None:
+# The page a refused address shows instead, to the agent and to a person in a Live View.
+CONFINED_PAGE = "<!doctype html><meta charset=utf-8><title>{title}</title><p>{said}</p>"
+
+
+async def confine(context: Any, profile: Profile) -> None:
     """A named profile's pages go to its hosts and nowhere else: a page of any other host is
-    refused before it is asked for, so the login never travels with it. What a page of its
-    own loads from elsewhere (pictures, scripts) still loads."""
+    refused before it is asked for, so the login never travels with it, and the tab shows a
+    page that says which host and why. What a page of its own loads from elsewhere
+    (pictures, scripts) still loads."""
 
     def outside(url: str) -> bool:
         host = host_of(url)
-        return bool(host) and not host_allowed(host, hosts)
+        return bool(host) and not host_allowed(host, profile.hosts)
 
     async def refuse(route: Any) -> None:
         request = route.request
         if request.is_navigation_request() and request.frame.parent_frame is None:
-            await route.abort("blockedbyclient")
+            said = v.CONFINED.format(
+                profile=profile.name, host=host_of(request.url), hosts=", ".join(profile.hosts)
+            )
+            page = CONFINED_PAGE.format(title=escape(v.CONFINED_TITLE), said=escape(said))
+            await route.fulfill(status=403, content_type="text/html", body=page)
         else:
             await route.fallback()
 

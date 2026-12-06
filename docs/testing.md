@@ -7566,7 +7566,7 @@ gói không được trùng với tệp nào trong `tests/`.
     `tests/test_browser_profiles_config.py` (đọc từ tệp và từ env, env thay tệp; khoá lạ, host sai
     bị từ chối; `browser_live_minutes` từ 1 tới 60; thư mục nằm dưới `<home>/browser/`, là chỗ
     riêng), `tests/test_browser_profiles.py` (trên Chromium thật: trang của host hồ sơ mở trên hồ sơ
-    ấy, hồ sơ không mở host khác, agent thứ hai chờ, hồ sơ người đang lái không phục vụ agent nào).
+    ấy, hồ sơ không mở host khác mà hiện trang 403 nêu host bị từ chối và vì sao, site không bị gọi, agent thứ hai chờ, hồ sơ người đang lái không phục vụ agent nào).
 - **Live View**:
   - pytest: `packages/agent-browser/tests/test_live_input.py` (cú chạm thành nhấn rồi thả đúng chỗ
     trên ảnh; di chuột, cuộn, phím, chữ; thân không phải thao tác bị từ chối),

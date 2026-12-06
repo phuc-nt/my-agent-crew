@@ -20,6 +20,10 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 - **Live View shows its controls once open**: until the password is accepted the page shows
   only the password box and Open (Enter opens too); the text box, Send, 15 more minutes,
   Done and the screen appear when the view is open, and a refused open says so.
+- **A named profile says why it did not open a page**: a link to a host that is not the
+  profile's own used to leave the browser's own error page; the tab now shows a short page
+  (HTTP 403) naming the profile, its hosts and the host refused. The site is still never
+  asked.
 
 ## [0.44.1] - 2026-12-06
 

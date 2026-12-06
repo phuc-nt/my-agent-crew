@@ -45,3 +45,9 @@ PAGE_ENDED = "The Live View has ended. You can close this page."
 PAGE_PASSWORD = "Password to open the Live View"
 PAGE_OPEN = "Open"
 PAGE_REFUSED = "Not opened: check the password and try again."
+# The page a named profile shows instead of a host that is not its own.
+CONFINED_TITLE = "Not opened"
+CONFINED = (
+    "Browser profile {profile} opens only its own sites ({hosts}), so {host} was not opened. "
+    "Open it without that profile."
+)

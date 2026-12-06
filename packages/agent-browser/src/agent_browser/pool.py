@@ -173,7 +173,7 @@ class BrowserPool:
             raise
         tabs = Tabs(context, self.settings.max_tabs, self.clock)
         if named := self.profiles.by_key(agent_id):
-            await confine(context, named.hosts)
+            await confine(context, named)
         session = Session(agent_id, context, proxy, tabs, self.clock(), profile=profile)
         session.downloads = Downloads(context, held)
         context.on("close", lambda _context: self._closed(session))

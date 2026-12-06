@@ -40,3 +40,8 @@ PAGE_ENDED = "Live View đã kết thúc. Có thể đóng trang này."
 PAGE_PASSWORD = "Mật khẩu để mở Live View"
 PAGE_OPEN = "Mở"
 PAGE_REFUSED = "Chưa mở được: kiểm tra mật khẩu rồi thử lại."
+CONFINED_TITLE = "Không mở"
+CONFINED = (
+    "Profile trình duyệt {profile} chỉ mở trang của chính nó ({hosts}), nên {host} không được "
+    "mở. Hãy mở trang này mà không dùng profile đó."
+)

@@ -61,8 +61,12 @@ async def test_a_named_profile_opens_no_page_of_another_host(w):
     named = w.pool.running("@bank") or await w.pool.session("@bank")
     page, own = await named.context.new_page(), await named.context.new_page()
     try:
-        with pytest.raises(Exception, match="ERR_BLOCKED_BY_CLIENT"):
-            await page.goto(w.site.url("/"))
+        since = len(w.site.seen)
+        refused = await page.goto(w.site.url("/"))
+        assert w.site.seen[since:] == []  # the site was never asked
+        assert refused.status == 403 and await page.title() == v.CONFINED_TITLE
+        said = v.CONFINED.format(profile="bank", host="127.0.0.1", hosts="localhost")
+        assert await page.inner_text("p") == said
         assert (await own.goto(bank(w))).status == 200
     finally:
         await page.close()
