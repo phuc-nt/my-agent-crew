@@ -28,6 +28,7 @@ import yaml
 
 from agent_browser import act as a
 from agent_browser.policy import host_allowed, host_of
+from agent_browser.recipe_api import Api, api_of
 from agent_browser.recipe_expect import Expect, expect_of
 from agent_browser.recipe_params import Param, RecipeError, check_url, param_of, placed
 from agent_browser.targets import target_of
@@ -62,7 +63,7 @@ class Recipe:
     profile: str = ""
     returns: str = ""
     heal: bool = False
-    api: dict[str, Any] | None = None
+    api: Api | None = None
     text: str = ""  # the file as written
 
     @property
@@ -156,7 +157,7 @@ def parse(text: str, *, shared: bool = False) -> Recipe:
     if params is None:
         raise RecipeError(r.RECIPE_PARAM_BAD.format(name="params"))
     made = tuple(step_of(s, tuple(hosts), n) for n, s in enumerate(steps, 1))
-    unknown = sorted(placed("\n".join(_strings(steps))) - set(params))
+    unknown = sorted(placed("\n".join(_strings([steps, data.get("api")]))) - set(params))
     if unknown:
         raise RecipeError(r.PARAM_UNKNOWN.format(names=", ".join(unknown)))
     last = made[-1]
@@ -173,9 +174,8 @@ def parse(text: str, *, shared: bool = False) -> Recipe:
     named = {s.spec.get("as") for s in made if s.kind in ("read", "extract")}
     if not isinstance(returns, str) or (returns and returns not in named):
         raise RecipeError(r.RECIPE_RETURNS)
-    api = data.get("api")
-    if api is not None and not isinstance(api, dict):
-        raise RecipeError(r.RECIPE_KEYS.format(keys="api"))
+    raw_api = data.get("api")
+    api = None if raw_api is None else api_of(raw_api, tuple(hosts), named, effect)
     description = data.get("description") or ""
     return Recipe(
         name,

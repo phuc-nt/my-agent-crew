@@ -45,6 +45,8 @@ class BrowserSettings:
     # Hosts the agent goes to without asking, and outside which it always asks. Empty means
     # no list: every navigation is asked for like any other change.
     hosts: tuple[str, ...] = ()
+    # Whether recipe runs note the calls the pages make (their shape, never their values).
+    map: bool = False
 
     @property
     def reads(self) -> bool:

@@ -17,6 +17,7 @@ name = "agent-browser"
 version = "0.1.0"
 source = { editable = "packages/agent-browser" }
 dependencies = [
+    { name = "httpx" },
     { name = "playwright" },
     { name = "pyyaml" },
 ]
@@ -28,6 +29,7 @@ mcp = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.28" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3" },
     { name = "playwright", specifier = ">=1.63,<1.64" },
     { name = "pyyaml", specifier = ">=6.0.3" },

@@ -114,3 +114,21 @@ NOTICE_PROPOSAL_TITLE = "Bản sửa recipe {name} chờ duyệt"
 NOTICE_PROPOSAL = (
     "Có bản sửa cho recipe {name} (phiên bản {version}): {why}\nDuyệt trong trang recipe."
 )
+
+
+# Lời gọi của recipe: khối `api:`, gọi từ một trang hoặc không cần browser.
+API_BAD = "Khối `api` không dùng được ở `{what}`: xem định dạng recipe."
+API_HEADERS = "Request của `api` chỉ gửi các header: {names}."
+API_EFFECT_LOW = "Lời gọi {method} ít nhất là `effect: {least}`."
+API_EFFECT_HIGH = "Lời gọi là `effect: {effect}`, cao hơn `{recipe}` của chính recipe."
+API_RETURNS = "`api.returns` đặt tên theo những gì các bước của recipe đọc, trong số: {names}."
+API_STATUS = "Lời gọi trả về {status}, không phải {wanted}."
+API_NOT_JSON = "Lời gọi không trả về JSON."
+API_MISSING = "Câu trả lời của lời gọi không có gì ở `{path}`."
+API_NO_PAGE = "Lời gọi không có trang để gọi từ đó: thêm `api.page`."
+API_PRIME = "Không tìm thấy token `{name}` mà lời gọi cần."
+API_REDIRECT = "Site chuyển lời gọi đi chỗ khác."
+API_SIGNED_OUT = "Site trả về {status}: phiên cần tới browser."
+API_BROWSER_UP = "Lời gọi cần browser: browser đang mở, hoặc chưa có phiên nào được giữ."
+ASK_API_WORD = "Lời gọi của recipe {name} có từ «{word}» (ở {part})."
+ASK_API_FIRST = "Recipe {name} gọi thẳng site lần đầu: {method} {url} {body}"

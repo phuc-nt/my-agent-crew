@@ -121,7 +121,9 @@ class RecipeBook:
         counts["seconds"] = round(counts.get("seconds", 0.0) + how.get("seconds", 0.0), 3)
         counts["tokens"] = counts.get("tokens", 0) + int(how.get("tokens", 0))
         record["version"] = version_of(recipe.text)
-        if ok:
+        if how.get("fell") or how.get("beside"):
+            pass  # a lower rung answers this run, or a higher one was only compared
+        elif ok:
             record.update(fails=0, last_ok=time.time())
             if record["status"] in ("new", "unverified", "broken"):
                 record["status"] = "ok"

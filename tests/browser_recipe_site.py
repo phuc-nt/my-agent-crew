@@ -1,6 +1,7 @@
 """A small quotes site served on loopback for the recipe tests: tag pages, a search form
 whose answer page reads its query, a page that sends the browser to another host, a JSON
-API page that loads quotes by page, and pages that show what cookie the browser sent."""
+API page that loads quotes by page, pages that show what cookie the browser sent, and a
+like button that posts to the site's API with the token of its meta tag."""
 
 from __future__ import annotations
 
@@ -53,7 +54,8 @@ def api_quotes(site):
 
 SCROLL = (
     "<title>Scroll</title><h1>Scroll</h1><ul aria-label='Quotes' id=list></ul><script>"
-    "fetch('/api/quotes?page=1').then(r=>r.json()).then(d=>{for(const q of d.quotes){"
+    "const at=new URLSearchParams(location.search).get('page')||'1';"
+    "fetch('/api/quotes?page='+at).then(r=>r.json()).then(d=>{for(const q of d.quotes){"
     "const li=document.createElement('li');li.textContent=q.text;"
     "document.getElementById('list').appendChild(li)}})</script>"
 )
@@ -80,7 +82,77 @@ def pages() -> dict:
         "/api/quotes": api_quotes,
         "/login": login,
         "/whoami": whoami,
+        "/api/me": api_me,
+        "/like": LIKE,
+        "/api/like": api_like,
     }
+
+
+def api_me(site):
+    """The cookie it was sent, and a new one counting the requests the site had."""
+    cookie = site.heads[-1].get("cookie", "")
+    body = json.dumps({"cookie": cookie, "quotes": [{"text": cookie or "nobody"}]})
+    return (
+        200,
+        {"content-type": "application/json", "set-cookie": f"n={len(site.seen)}; Path=/"},
+        body,
+    )
+
+
+LIKE = (
+    "<title>Like</title><meta name='csrf-token' content='t0k'><h1>Like a quote</h1>"
+    "<p id=said>Not yet</p><button onclick=\"fetch('/api/like',{method:'POST',headers:{"
+    "'content-type':'application/json','x-csrf-token':document.querySelector("
+    "'meta[name=csrf-token]').content},body:JSON.stringify({quote:'Love'})}).then(r=>r.json())"
+    ".then(d=>{document.getElementById('said').textContent='Liked '+d.liked})\">Like</button>"
+)
+
+
+def api_like(site):
+    """A like, only with the token the page's meta tag holds."""
+    if site.heads[-1].get("x-csrf-token") != "t0k":
+        return 403, {"content-type": "application/json"}, '{"error": "token"}'
+    quote = json.loads(site.bodies[-1] or b"{}").get("quote", "")
+    return 200, {"content-type": "application/json"}, json.dumps({"liked": quote})
+
+
+def scroll_recipe(port: int, page: str = "/", url: str = "/api/quotes?page={{page}}") -> str:
+    return f"""
+name: scroll-quotes
+hosts: [127.0.0.1]
+params:
+  page: {{type: string, pattern: "[0-9]"}}
+steps:
+  - navigate: "http://127.0.0.1:{port}/scroll?page={{{{page}}}}"
+  - wait: {{text: "—"}}
+  - read: {{query: Quotes, as: quotes}}
+returns: quotes
+api:
+  page: "http://127.0.0.1:{port}{page}"
+  request: {{method: GET, url: "http://127.0.0.1:{port}{url}"}}
+  expect: {{status: 200, json: ["quotes[].text"]}}
+  returns: {{quotes: "quotes[].text"}}
+"""
+
+
+def like_recipe(port: int, url: str = "/api/like") -> str:
+    return f"""
+name: like-love
+hosts: [127.0.0.1]
+effect: write
+steps:
+  - navigate: "http://127.0.0.1:{port}/like"
+  - act: {{kind: click, target: {{role: button, name: Like}}}}
+    expect: {{text: "Liked Love"}}
+  - read: {{query: Liked, as: said}}
+returns: said
+api:
+  page: "http://127.0.0.1:{port}/like"
+  request: {{method: POST, url: "http://127.0.0.1:{port}{url}", body: {{quote: Love}}}}
+  prime: {{meta: csrf-token, send: x-csrf-token}}
+  expect: {{status: 200, json: [liked]}}
+  returns: {{said: liked}}
+"""
 
 
 def tag_recipe(port: int, name: str = "quotes-by-tag") -> str:

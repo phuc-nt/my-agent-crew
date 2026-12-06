@@ -17,6 +17,8 @@ from weakref import WeakKeyDictionary
 
 from agent_browser import act as a
 from agent_browser.act_page import current, guard, perform
+from agent_browser.api_box import given_to, kept_from
+from agent_browser.api_map import recorded
 from agent_browser.kit import Kit, first_line, from_browser, look, one_line, settle, show
 from agent_browser.navigate import _blank, _go
 from agent_browser.network import check_url
@@ -135,24 +137,32 @@ async def _step(kit, session, tab, recipe: Recipe, step: Step, values, found, al
         await met(kit, tab, step.expect.filled(values))
 
 
-async def run_recipe(
-    kit: Kit, recipe: Recipe, values: dict[str, str], allowed: set[str] = frozenset()
-) -> Ran:
+async def run_recipe(kit: Kit, recipe: Recipe, values, allowed=frozenset(), *, maps=None, box=None):
     """Run every step on a tab of the recipe's own; `allowed` are the ask words a person
-    already said yes to for this run. Raises `Broke` at the first step that fails."""
+    already said yes to for this run. The calls the pages make are noted in `maps`, and the
+    profile's session box is filled after. Raises `Broke` at the first step that fails."""
     lock, started, found = _lock(kit), time.monotonic(), {}
     if lock.locked():
         raise ToolError(r.RECIPE_BUSY)
     async with lock, kit.tab(LABEL, seconds=RUN_SECONDS, make=True) as (session, tab):
-        for n, step in enumerate(recipe.steps, 1):
-            try:
-                await _step(kit, session, tab, recipe, step, values, found, allowed)
-            except (ToolError, RecipeError) as exc:
-                said = str(exc).split("\n")[0]
-                raise Broke(n, step.intent, said, await outline_of(kit, tab)) from exc
-            except Exception as exc:
-                if not from_browser(exc):
-                    raise
-                said = first_line(exc)
-                raise Broke(n, step.intent, said, await outline_of(kit, tab)) from exc
+        if box is not None:
+            await given_to(box, session)
+        async with recorded(tab.page, maps, recipe.hosts):
+            await _steps(kit, session, tab, recipe, values, found, allowed)
+        if box is not None:
+            await kept_from(box, session, recipe.hosts)
     return Ran(found, time.monotonic() - started)
+
+
+async def _steps(kit, session, tab, recipe: Recipe, values, found, allowed) -> None:
+    for n, step in enumerate(recipe.steps, 1):
+        try:
+            await _step(kit, session, tab, recipe, step, values, found, allowed)
+        except (ToolError, RecipeError) as exc:
+            said = str(exc).split("\n")[0]
+            raise Broke(n, step.intent, said, await outline_of(kit, tab)) from exc
+        except Exception as exc:
+            if not from_browser(exc):
+                raise
+            said = first_line(exc)
+            raise Broke(n, step.intent, said, await outline_of(kit, tab)) from exc

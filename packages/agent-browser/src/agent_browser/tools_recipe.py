@@ -15,13 +15,15 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from agent_browser import kit as k
+from agent_browser.api_asks import api_reasons
 from agent_browser.fence import answer, failure, room
 from agent_browser.kit import Kit, one_line, text_of
 from agent_browser.policy import host_allowed
 from agent_browser.ports import Events, NoEvents
 from agent_browser.recipe import Recipe
 from agent_browser.recipe_params import RecipeError, values_for
-from agent_browser.recipe_run import Broke, asks_of, run_recipe
+from agent_browser.recipe_run import Broke, asks_of
+from agent_browser.recipe_rungs import run_ladder
 from agent_browser.recipe_store import OWN, RecipeBook
 from agent_browser.texts import recipes as r
 from agent_browser.tool import Tool, ToolError
@@ -70,18 +72,11 @@ async def run_kept(
     values: dict[str, str],
     allowed: set[str],
 ):
-    """Run a kept recipe on the right profile and count how it went."""
-    try:
-        if scope == OWN:
-            ran = await run_recipe(kit, recipe, values, allowed)
-        else:
-            async with fresh_kit(kit) as fresh:
-                ran = await run_recipe(fresh, recipe, values, allowed)
-    except Broke as broke:
-        book.ran(scope, recipe, 1, False, error=broke.reason)
-        raise
-    book.ran(scope, recipe, 1, True, seconds=ran.seconds)
-    return ran
+    """Run a kept recipe on the right profile, on the highest rung it may, and count it."""
+    if scope == OWN:
+        return await run_ladder(kit, book, recipe, scope, values, allowed)
+    async with fresh_kit(kit) as fresh:
+        return await run_ladder(fresh, book, recipe, scope, values, allowed)
 
 
 def told_values(kit: Kit, recipe: Recipe, values: dict[str, str], head: str) -> str:
@@ -117,8 +112,8 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
             recipe, scope, values = plan(args)
         except (RecipeError, ToolError):
             return None  # nothing will run: the call refuses by itself
-        status = book.status(scope, recipe)
-        return "\n".join(reasons(kit, recipe, values, status)) or None
+        said = reasons(kit, recipe, values, book.status(scope, recipe))
+        return "\n".join(said + api_reasons(kit, book, scope, recipe, values)) or None
 
     async def run(args: dict[str, Any]) -> str:
         try:
