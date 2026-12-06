@@ -16,7 +16,8 @@ from datetime import datetime
 from typing import Any
 
 from agent_browser import logins
-from agent_browser.kit import first_line, from_browser
+from agent_browser.fence import first_line
+from agent_browser.kit import from_browser
 from agent_browser.launch import Stuck
 from agent_browser.login import (
     BUSY,

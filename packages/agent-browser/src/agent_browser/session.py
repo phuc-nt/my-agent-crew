@@ -1,5 +1,6 @@
-"""One agent's browser while it is up: the context it runs in, the proxy it goes out through,
-its tabs and the files it was sent. `pool.py` starts one and stops it."""
+"""One browser while it is up (an agent's own or a named profile's): the context it runs in,
+the proxy it goes out through, its tabs and the files it was sent. `pool.py` starts one and
+stops it."""
 
 from __future__ import annotations
 
@@ -18,6 +19,10 @@ class Reserved(RuntimeError):
     """The agent's profile is in a person's hands: no browser is started on it."""
 
 
+class Held(RuntimeError):
+    """A person drives this browser in a Live View: the agent's tools wait their turn."""
+
+
 @dataclass
 class Session:
     agent_id: str
@@ -28,6 +33,8 @@ class Session:
     busy: int = 0
     downloads: Downloads | None = None
     profile: Path | None = None
+    # The agent a named profile's browser is lent to now (`profiles.claim`).
+    holder: str = ""
 
     async def close(self) -> None:
         # Where it is signed in is read while it can still say (`logins.py`).

@@ -32,6 +32,8 @@ YAML_KEYS = (
     "browser_idle_minutes",
     "browser_max_tabs",
     "browser_ask_patterns",
+    "browser_profiles",
+    "browser_live_minutes",
     "anthropic_cache_ttl",
     "side_routes",
 )

@@ -14,15 +14,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from agent_browser.fence import driver_error, first_line
+from agent_browser.fence import driver_error
+from agent_browser.lend import started
 from agent_browser.policy import AskWords
-from agent_browser.pool import BrowserPool, Reserved, Session
+from agent_browser.pool import BrowserPool, Session
 from agent_browser.ports import Inside, Owner, Vision, inside_workspace, no_owner
 from agent_browser.settings import BrowserSettings
 from agent_browser.snapshot import Node, Shown, Snapshot, address, read, traits
 from agent_browser.tabs import JOB_OWNER, Tab
 from agent_browser.texts import browser as t
-from agent_browser.texts import common as c
 from agent_browser.tool import ToolError
 
 NAVIGATE, SNAPSHOT, TEXT = "browser_navigate", "browser_snapshot", "browser_text"
@@ -90,6 +90,8 @@ class Kit:
     ask: AskWords = field(init=False)
     # How often the agent had been taken off the browser when these tools were made.
     born: int = field(init=False)
+    # The browser each conversation's last page opened on, where not the agent's own.
+    where: dict[str, str] = field(init=False, default_factory=dict)
 
     def __post_init__(self) -> None:
         self.ask = AskWords(self.settings.ask_patterns)
@@ -99,6 +101,15 @@ class Kit:
         """Whose tabs this call sees: its conversation's, or the one a job without one has."""
         return self.owner_of() or JOB_OWNER
 
+    def key(self) -> str:
+        """The browser this call's conversation is on: a named profile, or the agent's own."""
+        return self.where.get(self.owner(), self.agent_id)
+
+    def key_for(self, host: str) -> str:
+        """The browser a page of `host` opens on: the named profile granted for it, if any."""
+        named = self.pool.profiles.for_host(self.agent_id, host)
+        return named.key if named else self.agent_id
+
     @contextlib.asynccontextmanager
     async def tab(
         self,
@@ -107,28 +118,22 @@ class Kit:
         seconds: float = CALL_SECONDS,
         make: bool = False,
         last: bool = False,
+        key: str = "",
     ) -> AsyncIterator[tuple[Session, Tab]]:
-        """The caller's tab for the length of one call, alone on it, with the browser kept
-        up meanwhile. `make` opens the tab when the caller has none of that label; `last`
-        takes no label to mean the tab of the caller's last call and no other. Whatever the
-        browser raises leaves as words the model can act on, with the line the browser wrote
-        inside a fence; a call that outlasts `seconds` is given up. Tools of a turn that was
-        running when its agent was removed or taken off the browser start no browser."""
-        owner = self.owner()
+        """The caller's tab for one call, alone on it, on the browser `key` (the
+        conversation's, `key()`, by default) kept up meanwhile. `make` opens a tab of that
+        label when there is none; `last` takes no label to mean the last call's tab. What the
+        browser raises leaves as words the model can act on, its own line fenced; a call
+        that outlasts `seconds` is given up. A turn whose agent was removed or taken off the
+        browser meanwhile starts none."""
+        owner, key = self.owner(), key or self.key()
         try:
             async with asyncio.timeout(seconds):
                 if self.pool.left[self.agent_id] != self.born:
                     raise ToolError(t.BROWSER_GONE)
-                with self.pool.calling(self.agent_id):  # from before the first await
-                    try:
-                        session = await self.pool.session(self.agent_id)
-                    except Reserved as exc:  # a person is signing in on the agent's profile
-                        raise ToolError(c.LOGIN_OPEN) from exc
-                    except Exception as exc:  # noqa: BLE001 - whatever kept it from starting
-                        raise ToolError(t.BROWSER_DOWN.format(error=first_line(exc))) from exc
-                    if self.pool.running(self.agent_id) is not session:  # stopped as it came up
-                        gone = self.pool.left[self.agent_id] != self.born
-                        raise ToolError(t.BROWSER_GONE if gone else t.BROWSER_STOPPED)
+                with self.pool.calling(key):  # from before the first await
+                    session = await started(self, key)
+                    self.where[owner] = key
                     async with self.pool.hold(session):
                         tabs = session.tabs
                         if make:

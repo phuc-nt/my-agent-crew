@@ -110,7 +110,7 @@ def build_tabs(kit: Kit) -> Tool:
     async def run(args: dict[str, Any]) -> str:
         """Never starts a browser: an agent whose browser is down has no tab to list."""
         close, owner = text_of(args, "close"), kit.owner()
-        session, said = kit.pool.running(kit.agent_id), []
+        session, said = kit.pool.running(kit.key()), []
         if close:
             tab = session.tabs.find(owner, close) if session else None
             if tab is None:

@@ -80,7 +80,9 @@ async def _go(session: Session, tab: Tab, url: str, wait: int, mark: int, limit:
 
 
 def build_navigate(kit: Kit) -> Tool:
+    # An agent held to some hosts may also open those of the named profiles granted to it.
     hosts = kit.settings.hosts
+    hosts = (*hosts, *kit.pool.profiles.hosts_of(kit.agent_id)) if hosts else hosts
 
     def doomed(args: dict[str, Any]) -> bool:
         """An address the call refuses whatever a person says. Nobody is asked about one: a
@@ -102,7 +104,8 @@ def build_navigate(kit: Kit) -> Tool:
         url = await check_url(text_of(args, "url"), kit.pool.resolver, kit.pool.allow)
         wait = k.number(args, "timeout_s", *LOAD_SECONDS)
         label, seconds = text_of(args, "tab"), wait + k.CALL_SECONDS
-        async with kit.tab(label, seconds=seconds, make=True) as (session, tab):
+        key = kit.key_for(host_of(url))  # a named profile's host opens on that profile
+        async with kit.tab(label, seconds=seconds, make=True, key=key) as (session, tab):
             mark = session.proxy.refused_total
             before = {other.id for other in session.tabs.of(tab.owner)}
             tab.shown = None

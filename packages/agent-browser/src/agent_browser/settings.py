@@ -17,11 +17,14 @@ CHANNELS = ("chromium", "chrome")
 
 
 def profile_dir(root: Path, agent_id: str) -> Path:
-    """The folder one agent's browser keeps its logins in. An id that is not one plain
-    name would be a folder somewhere else, another agent's among them."""
-    if Path(agent_id).name != agent_id or agent_id in ("", ".", ".."):
+    """The folder a browser keeps its logins in: one agent's own, or a named profile's
+    (`@name`, under `profiles/`). An id that is not one plain name would be a folder somewhere
+    else, another agent's among them; `profiles` is the named ones' and no agent's."""
+    named = agent_id.startswith("@")
+    name = agent_id[1:] if named else agent_id
+    if Path(name).name != name or name in ("", ".", "..") or (name == "profiles" and not named):
         raise ValueError(f"not an agent id: {agent_id!r}")
-    return root / agent_id
+    return root / "profiles" / name if named else root / name
 
 
 def default_ask_words() -> tuple[str, ...]:

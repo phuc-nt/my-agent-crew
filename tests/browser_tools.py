@@ -52,7 +52,13 @@ class World:
 
 @asynccontextmanager
 async def world(
-    root: Path, pages: dict[str, Page], resolver: Any = local_names, **settings: Any
+    root: Path,
+    pages: dict[str, Page],
+    resolver: Any = local_names,
+    *,
+    profiles: Any = None,
+    clock: Any = None,
+    **settings: Any,
 ) -> AsyncIterator[World]:
     site, intranet = Site(pages), Site({"/": "<title>Nội bộ</title>bí mật", "/x.png": "bí mật"})
     ports = {site.port}
@@ -63,6 +69,8 @@ async def world(
         BrowserSettings(enabled=True, **settings),
         resolver=resolver,
         allow=lambda _address, port: port in ports,
+        profiles=profiles,
+        **({"clock": clock} if clock else {}),
     )
     try:
         yield World(pool, site, intranet, ports, workspace)

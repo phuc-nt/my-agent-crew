@@ -30,7 +30,7 @@ MARKS = str.maketrans("", "", "«»")
 def bound(kit: Kit, label: str) -> Tab | None:
     """The tab an action is for: the one named, or the one this conversation's last call was
     on. Never another, and never a browser started to find out."""
-    session = kit.pool.running(kit.agent_id)
+    session = kit.pool.running(kit.key())
     if session is None:
         return None
     owner = kit.owner()
