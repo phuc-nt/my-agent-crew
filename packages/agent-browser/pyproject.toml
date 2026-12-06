@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "playwright>=1.63,<1.64",
+    "pyyaml>=6.0.3",
 ]
 
 [project.optional-dependencies]

@@ -31,6 +31,8 @@ PDF, DOWNLOAD = "browser_pdf", "browser_download"
 # What `browser: read` brings; `browser: act` adds the last two.
 READ_TOOLS = (NAVIGATE, SNAPSHOT, TEXT, TABS, SCREENSHOT, PDF)
 BROWSER_TOOLS = (*READ_TOOLS, ACT, DOWNLOAD)
+# What a book of recipes adds, after the reading tools and before the acting ones.
+RECIPE_TOOLS = ("browser_recipe", "browser_recipe_save", "browser_recipe_fix")
 CALL_SECONDS = 20.0
 # How often an outline is drawn again when the page moved while it was being drawn, and how
 # long a page is given to settle after something was done to it.

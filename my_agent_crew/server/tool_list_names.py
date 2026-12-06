@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
 
-from agent_browser.kit import BROWSER_TOOLS
+from agent_browser.kit import BROWSER_TOOLS, RECIPE_TOOLS
 
 from my_agent_crew.agents import AgentProfile
 from my_agent_crew.agents.roster import DELEGATE_TOOL_NAME
@@ -51,7 +51,7 @@ def listed_elsewhere(profile: AgentProfile, work_only: Collection[str]) -> Reaso
     fixed = {
         SCRIPT_TOOL: SCRIPT,
         SEARCH_TOOL: SEARCH,
-        **dict.fromkeys(BROWSER_TOOLS, BROWSER),
+        **dict.fromkeys((*BROWSER_TOOLS, *RECIPE_TOOLS), BROWSER),
         **dict.fromkeys(work_only, WORK_ONLY),
     }
 
