@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-06
+
 ### Removed
 
 - **The sign-in window that needed a screen.** A person signs an agent's browser in through its
