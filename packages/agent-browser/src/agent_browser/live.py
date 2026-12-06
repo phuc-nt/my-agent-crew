@@ -43,13 +43,15 @@ class LiveViews:
         self.pool, self.minutes, self.most = pool, minutes, most
         self.events = events or NoEvents()
         self.views: dict[str, View] = {}
-        # Read once, so a time is told the same each time it is asked for.
-        self._offset = wall() - pool.clock()
+        self._wall, self._offset = wall, None
 
     def _key(self, name: str) -> str:
         return self.pool.profiles.key_of(name)
 
     def _ms(self, until: float) -> int:
+        # Read once, on the first view, so a time is told the same each time it is asked for.
+        if self._offset is None:
+            self._offset = self._wall() - self.pool.clock()
         return int((until + self._offset) * 1000)
 
     def _view(self, name: str) -> View:
