@@ -1,6 +1,6 @@
 # Agent
 
-**Phiên bản**: 0.48.1 · **Cập nhật**: 2026-12-06
+**Phiên bản**: 0.48.2 · **Cập nhật**: 2026-12-06
 
 Một **agent** là một thư mục dưới `MY_AGENT_HOME/agents/<id>/` gồm một `agent.yaml` và
 vài tệp Markdown. Mọi agent chạy cùng một vòng lặp; profile chỉ

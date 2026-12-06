@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.48.2] - 2026-12-06
+
 ### Fixed
 
 - A sign-in kept by a session cookie (no expiry) was lost each time the browser stopped (idle
