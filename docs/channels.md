@@ -1,6 +1,6 @@
 # Kênh
 
-**Phiên bản**: 0.49.0 · **Cập nhật**: 2026-12-07
+**Phiên bản**: 0.49.1 · **Cập nhật**: 2026-12-07
 
 Kênh cho phép người dùng nói chuyện với đội ở nơi khác ngoài web UI. Hiện nay đó là
 Telegram. Mọi nền tảng đều đưa tin nhắn tới cùng một cổng inbound: cổng tìm agent,

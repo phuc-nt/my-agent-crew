@@ -11,6 +11,15 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.49.1] - 2026-12-07
+
+### Fixed
+
+- A Live View on a named profile with no tab open starts on the profile's first host that is
+  no wildcard, not on a blank page the person could not leave (the view has no address bar).
+- A Live View link with `?url=` on a profile whose view is already open sends the view to that
+  page: the page asks for Open (and the password) instead of only watching.
+
 ## [0.49.0] - 2026-12-07
 
 ### Added
