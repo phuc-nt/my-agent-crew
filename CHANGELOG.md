@@ -11,6 +11,15 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.49.2] - 2026-12-07
+
+### Fixed
+
+- A `shell_run` command now sees the CA bundle variables the server runs with
+  (`SSL_CERT_FILE`, `SSL_CERT_DIR`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`,
+  `NODE_EXTRA_CA_CERTS`). Where the host intercepts TLS to add a key at egress, a script's
+  HTTPS calls to that host failed certificate checks while the server's own calls passed.
+
 ## [0.49.1] - 2026-12-07
 
 ### Fixed
