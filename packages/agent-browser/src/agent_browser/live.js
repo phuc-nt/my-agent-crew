@@ -33,9 +33,10 @@
     stream.addEventListener('state', (e) => until(JSON.parse(e.data).until));
     stream.addEventListener('end', end);
   };
+  const wanted = () => new URLSearchParams(location.search).get('url');
   const open = async () => {
     const pw = $('password').value, headers = pw ? { 'x-crew-reauth': pw } : {};
-    const url = new URLSearchParams(location.search).get('url');
+    const url = wanted();
     // A cold browser can take seconds to start: no word from the last try meanwhile.
     $('refused').hidden = true;
     $('open').disabled = true;
@@ -72,6 +73,7 @@
   $('done').addEventListener('click', async () => { await post('/done'); end(); });
   $('extend').addEventListener('click', async () => { const r = await post('/extend'); if (r.ok) until((await r.json()).until); });
   fetch(api + '/held', { credentials: 'same-origin' }).then((r) => r.json()).then((d) => {
-    if ((d.held || []).some((h) => h.profile === name)) watch();
+    // A link naming a page goes through Open: only it sends the view there.
+    if (!wanted() && (d.held || []).some((h) => h.profile === name)) watch();
   }).catch(() => {});
 })();

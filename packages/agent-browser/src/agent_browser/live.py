@@ -17,8 +17,16 @@ from agent_browser.live_stream import END, View, tell, unwatch, watch
 from agent_browser.network import check_url
 from agent_browser.pool import BrowserPool
 from agent_browser.ports import Events, NoEvents
+from agent_browser.profiles import Profile
 
 KEEPALIVE_SECONDS = 15.0
+
+
+def first_page(profile: Profile | None) -> str | None:
+    """Where a Live View on a named profile with nothing open starts: its first host that is
+    no wildcard. A blank page leaves the person nowhere to go, the view having no address bar."""
+    plain = [host for host in profile.hosts if not host.startswith("*.")] if profile else []
+    return f"https://{plain[0]}/" if plain else None
 
 
 class NotLive(LookupError):
@@ -83,6 +91,8 @@ class LiveViews:
             await self.done(name, "expired")
         session = await self.pool.session(key, person=True)
         tabs = sorted(session.tabs.all(), key=lambda tab: tab.used)
+        if not url and not tabs and (first := first_page(self.pool.profiles.by_key(key))):
+            url = await check_url(first, self.pool.resolver, self.pool.allow)
         opened = bool(url) or not tabs
         page = await session.context.new_page() if opened else tabs[-1].page
         view = View(name, key, session, page, opened, now, now + self.minutes * 60)
