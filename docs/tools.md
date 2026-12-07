@@ -1,6 +1,6 @@
 # Tool
 
-**Phiên bản**: 0.48.3 · **Cập nhật**: 2026-12-06
+**Phiên bản**: 0.49.0 · **Cập nhật**: 2026-12-07
 
 Tool là một hàm mà model có thể gọi trong một lượt. Bộ tool của mỗi agent
 được lắp lúc khởi động từ đường dẫn workspace và memory của agent, rồi được định hình bởi

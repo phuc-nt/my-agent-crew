@@ -5,7 +5,7 @@ title: Tổng quan sản phẩm và yêu cầu
 
 # Tổng quan sản phẩm và yêu cầu (PDR)
 
-**Phiên bản**: 0.48.3 · **Cập nhật**: 2026-12-06
+**Phiên bản**: 0.49.0 · **Cập nhật**: 2026-12-07
 
 ## 1. Vấn đề
 

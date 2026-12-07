@@ -11,6 +11,16 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-07
+
+### Added
+
+- A recipe's target may take `nth` from a parameter, written as one parameter alone
+  (`nth: "{{n}}"`): read as 1 while the file is checked, and as the count given when the
+  recipe runs. One recipe can then press the button of any row in a list of alike rows,
+  such as the n-th "Update progress" of a reading box. A count outside 1 to 200 fails the
+  step; `browser_act` still takes a number only.
+
 ## [0.48.3] - 2026-12-06
 
 ### Fixed

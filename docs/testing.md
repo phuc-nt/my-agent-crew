@@ -1,6 +1,6 @@
 # Kiểm thử
 
-**Phiên bản**: 0.48.3 · **Cập nhật**: 2026-12-06
+**Phiên bản**: 0.49.0 · **Cập nhật**: 2026-12-07
 
 Ba tầng, một quy tắc: **mỗi tính năng ra kèm một test ở tầng thấp nhất có thể thấy nó.**
 Bản thân các tệp test là bản kiểm kê đầy đủ; trang này nói mỗi tầng dùng để làm gì, chạy ra
