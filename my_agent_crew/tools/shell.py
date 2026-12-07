@@ -35,7 +35,27 @@ from my_agent_crew.tools.shell_sandbox import SANDBOX_EXEC, sandbox_profile
 SHELL_TOOL_NAME = "shell_run"
 DEFAULT_TIMEOUT_S = 120
 MAX_TIMEOUT_S = 900
-PASSTHROUGH_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TERM", "TMPDIR", "USER", "SHELL", "TZ")
+# The CA bundle variables are trust, not secrets: where a host intercepts TLS to put a key on
+# at egress (the cloud container), a command that cannot see them cannot reach that host.
+CA_BUNDLE_ENV = (
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+    "REQUESTS_CA_BUNDLE",
+    "CURL_CA_BUNDLE",
+    "NODE_EXTRA_CA_CERTS",
+)
+PASSTHROUGH_ENV = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "TERM",
+    "TMPDIR",
+    "USER",
+    "SHELL",
+    "TZ",
+    *CA_BUNDLE_ENV,
+)
 
 
 def shell_env() -> dict[str, str]:
