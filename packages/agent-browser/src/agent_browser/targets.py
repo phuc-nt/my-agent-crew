@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from agent_browser.kit import one_line
+from agent_browser.recipe_params import PLACE
 from agent_browser.snapshot import Line, Node, Shown, same_name
 from agent_browser.texts import browser as t
 from agent_browser.texts import recipes as r
@@ -53,6 +54,21 @@ def target_of(value: object) -> Target | None:
     if isinstance(nth, bool) or not isinstance(nth, int) or not 0 <= nth <= MOST_NTH:
         raise ToolError(r.TARGET_BAD)
     return Target(role.strip(), name, (within or "").strip(), nth)
+
+
+def recipe_target(value: object, values: Mapping[str, str] | None = None) -> Target | None:
+    """A recipe's target, whose `nth` may also be one parameter alone ("{{n}}"): read as 1
+    while the recipe is checked, and as the value given when it runs, a count from 1."""
+    nth = value.get("nth") if isinstance(value, Mapping) else None
+    if not isinstance(nth, str):
+        return target_of(value)
+    assert isinstance(value, Mapping)
+    if not PLACE.fullmatch(nth.strip()):
+        raise ToolError(r.TARGET_BAD)
+    count = "1" if values is None else PLACE.sub(lambda m: values[m.group(1)], nth.strip())
+    if not count.isascii() or not count.isdigit() or not 1 <= int(count) <= MOST_NTH:
+        raise ToolError(r.TARGET_NTH.format(value=one_line(count, 20), most=MOST_NTH))
+    return target_of({**value, "nth": int(count)})
 
 
 def _inside(lines: tuple[Line, ...], line: Line, within: str) -> bool:

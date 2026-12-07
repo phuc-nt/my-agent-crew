@@ -31,7 +31,7 @@ from agent_browser.policy import host_allowed, host_of
 from agent_browser.recipe_api import Api, api_of
 from agent_browser.recipe_expect import Expect, expect_of
 from agent_browser.recipe_params import Param, RecipeError, check_url, param_of, placed
-from agent_browser.targets import target_of
+from agent_browser.targets import recipe_target
 from agent_browser.texts import recipes as r
 from agent_browser.tool import ToolError
 
@@ -89,7 +89,7 @@ def _act(spec: Any) -> dict[str, Any]:
     if not isinstance(spec, dict) or spec.get("kind") not in ACT_KINDS:
         raise RecipeError(r.STEP_ACT_BAD.format(kinds=", ".join(ACT_KINDS)))
     try:
-        if target_of(spec.get("target")) is None:
+        if recipe_target(spec.get("target")) is None:
             raise RecipeError(r.STEP_ACT_TARGET)
         need = a.NEEDS.get(spec["kind"])
         if need and not isinstance(spec.get(need), str):
@@ -107,7 +107,7 @@ def _named(spec: Any, kind: str) -> dict[str, Any]:
         raise RecipeError(r.STEP_READ_BAD)
     if kind == "extract" and spec.get("target") is not None:
         try:
-            target_of(spec["target"])
+            recipe_target(spec["target"])
         except ToolError as exc:
             raise RecipeError(str(exc)) from exc
     return spec

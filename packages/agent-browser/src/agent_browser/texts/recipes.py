@@ -4,8 +4,9 @@
 TARGET_BAD = (
     "`target` takes `role` and `name` as the outline draws them (role button, name Search), "
     "with `within` (the name of an element it stands in) and `nth` (1 for the first of "
-    "several) when needed."
+    'several) when needed. In a recipe `nth` may be one parameter alone, "{{n}}".'
 )
+TARGET_NTH = "`nth` came out as «{value}»; it takes a count from 1 to {most}."
 TARGET_MISSING = "No {role} named «{name}» is on the page. Call browser_snapshot to see the page."
 TARGET_AMBIGUOUS = (
     "{count} elements are a {role} named «{name}». Add `within` or `nth`, or use the ref."

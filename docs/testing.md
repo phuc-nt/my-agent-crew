@@ -7533,6 +7533,10 @@ gói không được trùng với tệp nào trong `tests/`.
     khoảng trắng, `within` theo tên phần tử bao quanh, `nth` đếm từ 1; không có phần tử nào hay có
     hai trở lên thì báo rõ và không làm gì; target sai dạng bị từ chối; chữ dừng vẫn hỏi người như
     với ref; lần làm được ghi vào vết với role và tên của phần tử).
+  - pytest: `tests/test_browser_recipe_nth.py` (trong recipe `nth` có thể là đúng một tham số,
+    `"{{n}}"`: lúc đọc tệp coi là 1, lúc chạy lấy số được truyền, nên một recipe bấm được dòng nào
+    cũng được trong một danh sách các phần tử giống nhau; số ngoài 1 đến 200 hay không phải số làm
+    bước hỏng; `nth` không phải đúng một tham số bị từ chối khi đọc; `browser_act` vẫn chỉ nhận số).
 - **recipe chạy lại không cần model**:
   - pytest: `tests/test_browser_recipe_format.py` (tệp YAML được đọc và kiểm trước khi chạy: bước
     navigate/act/read/extract/wait/assert, tham số có type và pattern; tham số không bao giờ đứng

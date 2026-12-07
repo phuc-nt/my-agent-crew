@@ -3,8 +3,10 @@
 # Phần tử gọi theo role và tên.
 TARGET_BAD = (
     "`target` nhận `role` và `name` như outline in ra (role button, name Tìm), thêm `within` "
-    "(tên phần tử bao quanh nó) và `nth` (1 là cái đầu trong nhiều cái) khi cần."
+    "(tên phần tử bao quanh nó) và `nth` (1 là cái đầu trong nhiều cái) khi cần. Trong recipe "
+    '`nth` có thể là đúng một tham số, "{{n}}".'
 )
+TARGET_NTH = "`nth` ra «{value}»; nó nhận số đếm từ 1 đến {most}."
 TARGET_MISSING = "Trang không có {role} nào tên «{name}». Gọi browser_snapshot để xem trang."
 TARGET_AMBIGUOUS = (
     "Có {count} phần tử là {role} tên «{name}». Thêm `within` hoặc `nth`, hoặc dùng ref."

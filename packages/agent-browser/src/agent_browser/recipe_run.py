@@ -27,7 +27,7 @@ from agent_browser.policy import host_allowed, host_of
 from agent_browser.recipe import Recipe, Step
 from agent_browser.recipe_check import met, outline_of, read_lines
 from agent_browser.recipe_params import RecipeError, fill, fill_url
-from agent_browser.targets import Target, find, target_of
+from agent_browser.targets import Target, find, recipe_target
 from agent_browser.texts import recipes as r
 from agent_browser.tool import ToolError
 
@@ -56,7 +56,7 @@ def _lock(kit: Kit) -> asyncio.Lock:
 
 
 def target_in(spec: dict[str, Any], values: dict[str, str]) -> Target:
-    target = target_of(spec["target"])
+    target = recipe_target(spec["target"], values)
     assert target is not None
     return Target(target.role, fill(target.name, values), fill(target.within, values), target.nth)
 
