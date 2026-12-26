@@ -7553,6 +7553,10 @@ gói không được trùng với tệp nào trong `tests/`.
     được bản sửa trọn vẹn cho `browser_recipe_fix`; việc vừa làm được lưu thành recipe với giá
     trị thành tham số, chạy được với giá trị khác; script của agent `script_calls: gated` gọi
     được `browser_recipe`).
+  - pytest: `tests/test_browser_recipe_retry.py` (recipe hỏng được chạy thử lại sau sáu giờ: chạy
+    được thì thành `ok`, vẫn hỏng thì chờ thêm sáu giờ và không báo inbox lần nữa; trang không tải
+    được, do mất kết nối hay do site trả HTTP 429, 5xx, không tính là recipe hỏng, còn trang tải được
+    mà thiếu điều phải thấy thì vẫn tính).
   - pytest: `tests/test_browser_recipe_heal.py` (lưu recipe có thao tác thì người đọc các bước
     trước và recipe được giữ ở trạng thái chưa chạy; bản sửa của recipe đọc chạy thử rồi thành phiên
     bản mới, quay lại phiên bản cũ được; bản sửa không được đổi `effect`; bản sửa của recipe có thao

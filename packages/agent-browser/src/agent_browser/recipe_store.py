@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 from dataclasses import dataclass
@@ -21,6 +22,7 @@ from agent_browser.texts import recipes as r
 
 KEPT_VERSIONS = 5
 BROKEN_AFTER = 2
+REST_HOURS = 6  # how long a broken recipe is refused before it is tried again
 OWN, SHARED = "own", "shared"
 
 
@@ -93,6 +95,14 @@ class RecipeBook:
         record = self.record(scope, recipe.name)
         return record["status"] if record.get("version") == version_of(recipe.text) else "new"
 
+    def rests(self, scope: str, recipe: Recipe) -> int:
+        """The hours, rounded up, a broken recipe is still refused; 0 for one that may run.
+        A site is often back by itself, and only a run can tell."""
+        if self.status(scope, recipe) != "broken":
+            return 0
+        since = time.time() - self.record(scope, recipe.name).get("last_broken", 0.0)
+        return max(0, math.ceil(REST_HOURS - since / 3600))
+
     def keep(self, scope: str, name: str, record: dict[str, Any]) -> None:
         _write(self._record_path(scope, name), json.dumps(record, indent=1, sort_keys=True))
 
@@ -110,7 +120,8 @@ class RecipeBook:
 
     def ran(self, scope: str, recipe: Recipe, rung: int, ok: bool, **how: Any) -> dict[str, Any]:
         """Count one run on a rung: its time and tokens, whether it fell to a lower rung, and
-        how it went. Two failures in a row leave the recipe broken."""
+        how it went. Two failures in a row leave the recipe broken; a page the site did not
+        give (`unloaded`) is no failure of the recipe."""
         record = self.record(scope, recipe.name)
         counts = record["rungs"].setdefault(str(rung), {})
         for key in ("runs", "ok", "fallbacks"):
@@ -126,8 +137,8 @@ class RecipeBook:
             if record["status"] == "broken":
                 record["status"] = "new"
         record["version"] = version
-        if how.get("fell") or how.get("beside"):
-            pass  # a lower rung answers this run, or a higher one was only compared
+        if how.get("fell") or how.get("beside") or how.get("unloaded"):
+            pass  # a lower rung answers, a higher one was only compared, or no page came
         elif ok:
             record.update(fails=0, last_ok=time.time())
             if record["status"] in ("new", "unverified", "broken"):

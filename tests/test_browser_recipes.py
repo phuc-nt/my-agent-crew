@@ -119,7 +119,10 @@ async def test_a_page_that_leaves_the_hosts_stops_and_two_failures_break_it(w, b
         await tool.run({"name": "away", "params": {"tag": "love"}})
     error_said = r.STEP_LEFT_HOSTS.format(host="localhost")
     now = r.RECIPE_NOW.format(yaml=(book.own / "away.yaml").read_text().strip())
-    assert str(error.value) == r.RECIPE_BROKEN.format(name="away", error=error_said) + "\n\n" + now
+    assert (
+        str(error.value)
+        == r.RECIPE_BROKEN.format(name="away", error=error_said, hours=6) + "\n\n" + now
+    )
 
 
 @ASYNC

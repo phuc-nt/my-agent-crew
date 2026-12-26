@@ -33,6 +33,10 @@ BLANKS, BLANK_PAUSE = 3, 0.2
 IS_FILE = "Download is starting"
 
 
+class NotLoaded(ToolError):
+    """The site gave no page: it was slow, unreachable, or answered with an error."""
+
+
 async def _blank(tab: Tab) -> None:
     """A tab whose page was refused shows nothing, the refusal included. The browser may
     still be putting up an error page of its own, which pushes the blank one aside once."""
@@ -60,12 +64,12 @@ async def _go(session: Session, tab: Tab, url: str, wait: int, mark: int, limit:
         refused = session.proxy.refused_since(mark)
         await _blank(tab)
         if timed_out(exc):
-            raise ToolError(t.NAV_SLOW.format(seconds=wait)) from exc
+            raise NotLoaded(t.NAV_SLOW.format(seconds=wait)) from exc
         if refused:
             raise _refusal(limit, refused) from exc
         if IS_FILE in str(exc):
             raise ToolError(files.NAV_IS_FILE) from exc
-        raise driver_error(limit, t.NAV_FAILED, exc) from exc
+        raise NotLoaded(str(driver_error(limit, t.NAV_FAILED, exc))) from exc
     if response is None or MARK not in response.headers or response.status < 400:
         return response.status if response else None
     # The proxy's own answer: no site was reached, or the one reached was not let through.
@@ -76,8 +80,8 @@ async def _go(session: Session, tab: Tab, url: str, wait: int, mark: int, limit:
         raise _refusal(limit, refused)
     if response.status == 502:
         where = t.PAGE_URL.format(url=one_line(reached, URL_CHARS))
-        raise failure(limit, t.NAV_UNREACHABLE, where)
-    raise ToolError(t.NAV_FAILED.format(error=f"HTTP {response.status}"))
+        raise NotLoaded(str(failure(limit, t.NAV_UNREACHABLE, where)))
+    raise NotLoaded(t.NAV_FAILED.format(error=f"HTTP {response.status}"))
 
 
 def build_navigate(kit: Kit) -> Tool:

@@ -766,6 +766,10 @@ Recipe của riêng agent chạy cũng theo luật ấy: trên hồ sơ mà host
 trên hồ sơ nó ghi ở khoá `profile` (phải là hồ sơ agent được mượn, không thì bị từ chối và nói tên
 các hồ sơ được mượn). Recipe chung của crew không ghi `profile`, chạy trên một hồ sơ mới.
 
+Recipe hỏng hai lần liền nhau thì thành `broken` và bị từ chối trong sáu giờ, rồi được chạy thử lại:
+chạy được thì về `ok`, vẫn hỏng thì chờ thêm sáu giờ. Sửa tệp recipe thì chạy lại được ngay. Trang
+không tải được (quá giờ, mất kết nối, HTTP 429 hay 5xx) không tính là recipe hỏng.
+
 **Live View** cho chủ nhân tự thao tác trong trình duyệt của agent (hay một hồ sơ đặt tên) ở một
 thẻ riêng, mở từ thẻ trình duyệt trên trang của agent. Hình là screencast CDP (jpeg, rộng tối đa
 1280), cú bấm và phím đi ngược lại qua CDP; không chữ nào gõ vào được ghi log hay phát thành sự kiện.

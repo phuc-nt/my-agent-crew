@@ -81,7 +81,8 @@ PARAM_RECIPE_PARAMS = "Giá trị các tham số của recipe, theo tên."
 RECIPE_DONE = "Recipe {name} chạy xong trong {seconds} giây."
 RECIPE_FAILED = "Recipe {name} dừng ở bước {step} ({intent}): {reason}"
 RECIPE_BROKEN = (
-    "Recipe {name} đang hỏng ({error}). Sửa bằng browser_recipe_fix hoặc tự làm việc đó."
+    "Recipe {name} đang hỏng ({error}), {hours} giờ nữa mới được chạy thử lại. "
+    "Sửa bằng browser_recipe_fix hoặc tự làm việc đó."
 )
 RECIPE_NOW = "Recipe lúc này, để sửa bằng browser_recipe_fix:\n```yaml\n{yaml}\n```"
 RECIPE_NEEDS_ACT = "Recipe {name} thao tác trên trang, mà browser của agent này chỉ đọc."

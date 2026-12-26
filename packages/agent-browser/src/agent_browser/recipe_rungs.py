@@ -92,7 +92,7 @@ async def _steps(kit, book, scope, recipe, values, allowed, maps, box) -> Ran:
     try:
         ran = await run_recipe(kit, recipe, values, allowed, maps=maps, box=box)
     except Broke as broke:
-        book.ran(scope, recipe, STEPS, False, error=broke.reason)
+        book.ran(scope, recipe, STEPS, False, error=broke.reason, unloaded=broke.unloaded)
         raise
     book.ran(scope, recipe, STEPS, True, seconds=ran.seconds)
     return ran

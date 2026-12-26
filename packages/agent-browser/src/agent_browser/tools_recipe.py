@@ -159,10 +159,11 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
             raise ToolError(str(exc)) from exc
         if recipe.acts and not kit.settings.acts:
             raise ToolError(r.RECIPE_NEEDS_ACT.format(name=recipe.name))
-        record = book.record(scope, recipe.name)
-        if book.status(scope, recipe) == "broken":  # a file changed by hand is tried afresh
-            said = r.RECIPE_BROKEN.format(name=recipe.name, error=record.get("error", ""))
+        name, record = recipe.name, book.record(scope, recipe.name)
+        if hours := book.rests(scope, recipe):  # a file changed by hand is tried afresh
+            said = r.RECIPE_BROKEN.format(name=name, error=record.get("error", ""), hours=hours)
             raise ToolError(said + as_written(book, scope, recipe))
+        was_broken = book.status(scope, recipe) == "broken"
         allowed = {word.casefold() for _step, _name, word in asks_of(kit, recipe, values)}
         intervals, now = paced(kit.settings.paces, recipe.hosts), time.time()
         soon = too_soon(book.state, intervals, now)
@@ -174,7 +175,8 @@ def build_recipe(kit: Kit, book: RecipeBook, events: Events | None = None) -> To
         try:
             ran = await run_kept(kit, book, recipe, scope, values, allowed)
         except Broke as broke:
-            if book.record(scope, recipe.name)["status"] == "broken":
+            now_broken = book.record(scope, recipe.name)["status"] == "broken"
+            if now_broken and not was_broken:  # told once, not at every try after
                 events.emit(
                     "recipe_broken", agent=kit.agent_id, name=recipe.name, error=broke.reason
                 )

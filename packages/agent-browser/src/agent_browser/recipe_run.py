@@ -21,7 +21,7 @@ from agent_browser.api_box import given_to, kept_from
 from agent_browser.api_map import recorded
 from agent_browser.fence import first_line
 from agent_browser.kit import Kit, from_browser, look, one_line, settle, show
-from agent_browser.navigate import _blank, _go
+from agent_browser.navigate import NotLoaded, _blank, _go
 from agent_browser.network import check_url
 from agent_browser.policy import host_allowed, host_of
 from agent_browser.recipe import Recipe, Step
@@ -38,10 +38,14 @@ _BUSY: WeakKeyDictionary[Any, dict[str, asyncio.Lock]] = WeakKeyDictionary()
 
 
 class Broke(Exception):
-    """A step that failed: which, why, and the page as it was then."""
+    """A step that failed: which, why, and the page as it was then. `unloaded` when the site
+    gave no page: that says nothing of the recipe."""
 
-    def __init__(self, step: int, intent: str, reason: str, outline: str) -> None:
+    def __init__(
+        self, step: int, intent: str, reason: str, outline: str, unloaded: bool = False
+    ) -> None:
         super().__init__(reason)
+        self.unloaded = unloaded
         self.step, self.intent, self.reason, self.outline = step, intent, reason, outline
 
 
@@ -117,13 +121,14 @@ async def _read(kit: Kit, tab: Any, step: Step, values: dict[str, str]) -> str:
 
 
 async def _step(kit, session, tab, recipe: Recipe, step: Step, values, found, allowed) -> None:
+    status = None
     if step.kind == "navigate":
         url = fill_url(step.spec, values)
         if not host_allowed(host_of(url), recipe.hosts):
             raise ToolError(r.STEP_LEFT_HOSTS.format(host=one_line(host_of(url), 80)))
         url = await check_url(url, kit.pool.resolver, kit.pool.allow)
         tab.shown = None
-        await _go(session, tab, url, LOAD_SECONDS, session.proxy.refused_total, kit.limit)
+        status = await _go(session, tab, url, LOAD_SECONDS, session.proxy.refused_total, kit.limit)
     elif step.kind == "act":
         await _act(kit, tab, step, values, allowed)
     elif step.kind in ("read", "extract"):
@@ -135,7 +140,12 @@ async def _step(kit, session, tab, recipe: Recipe, step: Step, values, found, al
         await met(kit, tab, step.spec.filled(values))
     await _inside(session, tab, recipe)
     if step.expect is not None:
-        await met(kit, tab, step.expect.filled(values))
+        try:
+            await met(kit, tab, step.expect.filled(values))
+        except ToolError as exc:
+            if status == 429 or (status or 0) >= 500:  # the site's error page, not its page
+                raise NotLoaded(f"{exc} (HTTP {status})") from exc
+            raise
 
 
 async def run_recipe(kit: Kit, recipe: Recipe, values, allowed=frozenset(), *, maps=None, box=None):
@@ -160,8 +170,8 @@ async def _steps(kit, session, tab, recipe: Recipe, values, found, allowed) -> N
         try:
             await _step(kit, session, tab, recipe, step, values, found, allowed)
         except (ToolError, RecipeError) as exc:
-            said = str(exc).split("\n")[0]
-            raise Broke(n, step.intent, said, await outline_of(kit, tab)) from exc
+            said, unloaded = str(exc).split("\n")[0], isinstance(exc, NotLoaded)
+            raise Broke(n, step.intent, said, await outline_of(kit, tab), unloaded) from exc
         except Exception as exc:
             if not from_browser(exc):
                 raise

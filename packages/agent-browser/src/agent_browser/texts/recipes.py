@@ -82,7 +82,8 @@ PARAM_RECIPE_PARAMS = "Values of the recipe's parameters, by name."
 RECIPE_DONE = "Recipe {name} ran in {seconds} s."
 RECIPE_FAILED = "Recipe {name} stopped at step {step} ({intent}): {reason}"
 RECIPE_BROKEN = (
-    "Recipe {name} is broken ({error}). Fix it with browser_recipe_fix or do the task by hand."
+    "Recipe {name} is broken ({error}) and is tried again in {hours} hours. "
+    "Fix it with browser_recipe_fix or do the task by hand."
 )
 RECIPE_NOW = "The recipe as it is now, for browser_recipe_fix:\n```yaml\n{yaml}\n```"
 RECIPE_NEEDS_ACT = "Recipe {name} acts on pages, and this agent's browser only reads."

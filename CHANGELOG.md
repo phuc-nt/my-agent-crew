@@ -11,6 +11,15 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+### Fixed
+
+- A broken recipe is tried again six hours after its last failure, and one good run makes it
+  `ok`. Until now it was refused until its file changed, so a site that was down for a moment
+  took a daily job's source away for good. The refusal says how many hours are left, and the
+  inbox is told once, not at each failed try after.
+- A page the site did not give (a timeout, no connection, an HTTP 429 or 5xx) no longer
+  counts as a failure of the recipe. The run still fails and says why.
+
 ## [0.49.2] - 2026-12-07
 
 ### Fixed
