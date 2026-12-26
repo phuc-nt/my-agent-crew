@@ -5,7 +5,7 @@ title: Quy ước code
 
 # Quy ước code
 
-**Phiên bản**: 0.49.2 · **Cập nhật**: 2026-12-07
+**Phiên bản**: 0.49.3 · **Cập nhật**: 2026-12-26
 
 ## 1. Python
 

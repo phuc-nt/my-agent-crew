@@ -11,6 +11,8 @@ single release, `pyproject.toml` and `web/package.json` always carry the same nu
 
 ## [Unreleased]
 
+## [0.49.3] - 2026-12-26
+
 ### Fixed
 
 - A broken recipe is tried again six hours after its last failure, and one good run makes it
